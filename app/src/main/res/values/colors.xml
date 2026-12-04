@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="bg_page">#F4F7FB</color>
+    <color name="bg_card">#FFFFFFFF</color>
+    <color name="brand_primary">#1D4ED8</color>
+    <color name="brand_primary_dark">#1E3A8A</color>
+    <color name="brand_accent">#059669</color>
+    <color name="brand_indigo">#4F46E5</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="border_subtle">#CBD5E1</color>
+    <color name="chip_selected_bg">#0F172A</color>
+    <color name="chip_unselected_bg">#FFFFFF</color>
+    <color name="surface_soft">#EFF6FF</color>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Document Sheet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26h28l12,12v44c0,2.2 -1.8,4 -4,4H34c-2.2,0 -4,-1.8 -4,-4V30C30,27.8 31.8,26 34,26z" />
+    <!-- Folded corner -->
+    <path
+        android:fillColor="#BFDBFE"
+        android:pathData="M62,26v12h12z" />
+    <!-- Text lines -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M38,45h22v4H38zM38,54h28v4H38zM38,63h20v4H38zM38,72h25v4H38z" />
+    <!-- Emerald AI scan beam -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M24,52h60v3.5H24z" />
+    <!-- Corner scan brackets -->
+    <path
+        android:strokeColor="#34D399"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M25,33V25H33M75,25H83V33M83,75V83H75M33,83H25V75" />
+</vector>
