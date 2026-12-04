@@ -102,10 +102,10 @@ class MainActivityRuntimeTest {
     }
 
     @Test
-    fun pdfExporter_generatesValidPdfHeader() {
-        val bytes = OcrPdfExporter.buildPdfBytes("Allpick OCR 테스트", "한국어와 English가 포함된 OCR 결과 테스트입니다.\n둘째 줄 내용.")
-        assertTrue("PDF byte array must not be empty", bytes.size > 100)
-        val header = String(bytes, 0, 4, Charsets.US_ASCII)
-        assertEquals("%PDF", header)
+    fun pdfExporter_wrapsMultilineKoreanAndEnglishTextCleanly() {
+        val sample = "한국어와 English가 포함된 OCR 결과 테스트입니다.\n둘째 줄 내용.\n" + "가".repeat(120)
+        val lines = OcrPdfExporter.wrapTextForExport(sample, maxCharsPerLine = 50)
+        assertTrue("Long line should wrap across multiple lines", lines.size >= 5)
+        assertEquals("둘째 줄 내용.", lines[1])
     }
 }

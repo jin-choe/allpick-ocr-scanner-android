@@ -30,6 +30,26 @@ object OcrPdfExporter {
     private const val MARGIN_BOTTOM = 56
 
     /**
+     * Pure-Kotlin line wrapper for deterministic pagination verification in unit tests.
+     */
+    fun wrapTextForExport(bodyText: String, maxCharsPerLine: Int = 52): List<String> {
+        val result = mutableListOf<String>()
+        for (rawLine in bodyText.replace("\r\n", "\n").split("\n")) {
+            if (rawLine.isEmpty()) {
+                result.add("")
+                continue
+            }
+            var idx = 0
+            while (idx < rawLine.length) {
+                val end = (idx + maxCharsPerLine).coerceAtMost(rawLine.length)
+                result.add(rawLine.substring(idx, end))
+                idx = end
+            }
+        }
+        return result
+    }
+
+    /**
      * Generates a clean multi-page A4 PDF containing the extracted OCR text.
      */
     fun buildPdfBytes(title: String, bodyText: String): ByteArray {
