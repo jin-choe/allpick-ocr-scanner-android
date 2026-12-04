@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         renderLanguageBar()
         bindActions()
         initAds()
+        AllpickCrossPromo.attach(this, findViewById(R.id.crossPromoContainer))
         handleIncomingShareIntent(intent)
     }
 

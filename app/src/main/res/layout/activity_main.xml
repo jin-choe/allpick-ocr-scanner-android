@@ -394,6 +394,15 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Cross-Promo Other Allpick Apps -->
+            <LinearLayout
+                android:id="@+id/crossPromoContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
             <!-- Privacy Notice Footer -->
             <TextView
                 android:id="@+id/tvPrivacyLink"
