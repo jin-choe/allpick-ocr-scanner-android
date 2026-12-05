@@ -29,8 +29,14 @@ object OcrHistoryStore {
                     OcrHistoryItem(
                         id = obj.optLong("id", i.toLong()),
                         timestampMs = obj.optLong("timestampMs", 0L),
-                        languageLabel = obj.optString("languageLabel", "한국어"),
-                        sourceLabel = obj.optString("sourceLabel", "스캔"),
+                        languageLabel = obj.optString(
+                            "languageLabel",
+                            context.getString(R.string.history_default_language)
+                        ),
+                        sourceLabel = obj.optString(
+                            "sourceLabel",
+                            context.getString(R.string.history_default_source)
+                        ),
                         text = obj.optString("text", "")
                     )
                 )

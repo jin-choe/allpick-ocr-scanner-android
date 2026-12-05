@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCR स्कैनर</string>
+    <string name="header_title">Allpick AI OCR स्कैनर</string>
+    <string name="header_subtitle">तेज़ ऑन-डिवाइस बहुभाषी · फ़ोटो, दस्तावेज़ व PDF टेक्स्ट निष्कर्षण</string>
+    <string name="btn_history">इतिहास</string>
+    <string name="cd_switch_language">ऐप की भाषा बदलें</string>
+    <string name="dialog_app_language_title">ऐप की भाषा</string>
+
+    <string name="label_ocr_languages">OCR भाषा (4 डिफ़ॉल्ट · और डाउनलोड करें)</string>
+    <string name="btn_add_language">+ भाषा जोड़ें</string>
+
+    <string name="btn_scan_camera">📷  ऑटो डॉक्यूमेंट स्कैन (स्वचालित सीधीकरण)</string>
+    <string name="btn_pick_gallery">🖼️ फ़ोटो चुनें</string>
+    <string name="btn_pick_pdf">📄 PDF निकालें</string>
+    <string name="switch_enhance">दस्तावेज़ स्पष्टता सुधार</string>
+    <string name="switch_merge_lines">पंक्तियाँ जोड़ें</string>
+
+    <string name="progress_extracting_default">टेक्स्ट सटीकता से निकाला जा रहा है...</string>
+
+    <string name="label_result_title">निकाला गया टेक्स्ट (संपादन योग्य)</string>
+    <string name="meta_idle">तैयार</string>
+    <string name="hint_extracted_text">ऊपर से दस्तावेज़ स्कैन करें, फ़ोटो चुनें या PDF खोलें—निकाला गया टेक्स्ट यहाँ दिखाई देगा।</string>
+    <string name="label_detected_entities">पहचाने गए लिंक और संपर्क (खोलने या कॉपी करने के लिए टैप करें)</string>
+
+    <string name="btn_copy_all">📋 सभी कॉपी करें</string>
+    <string name="btn_translate_offline">🌐 ऑफ़लाइन अनुवाद</string>
+    <string name="btn_save_txt">TXT सहेजें</string>
+    <string name="btn_save_pdf">PDF सहेजें</string>
+    <string name="btn_share">साझा करें</string>
+    <string name="footer_privacy">🔒 100% डिवाइस पर प्रोसेसिंग · कोई सर्वर अपलोड नहीं  |  गोपनीयता नीति</string>
+
+    <string name="action_close">बंद करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_clear_all">सभी हटाएँ</string>
+
+    <string name="source_camera_scan">कैमरा स्कैन (%1$d)</string>
+    <string name="source_gallery_pick">फ़ोटो (%1$d)</string>
+    <string name="source_reextract_lang">पुनः निकाला गया (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$d पृष्ठ)</string>
+    <string name="source_shared_image">साझा की गई फ़ोटो</string>
+
+    <string name="progress_downloading_lang_model">%1$s भाषा मॉडल जाँचा और डाउनलोड किया जा रहा है...</string>
+    <string name="toast_lang_ready">%1$s पहचान तैयार है!</string>
+    <string name="dialog_add_language_title">अतिरिक्त OCR भाषा डाउनलोड करें और चुनें</string>
+
+    <string name="meta_char_count">%1$d अक्षर</string>
+    <string name="toast_no_text_to_copy">कॉपी करने के लिए कोई टेक्स्ट नहीं है।</string>
+    <string name="clipboard_label_ocr">OCR टेक्स्ट</string>
+    <string name="toast_copied">क्लिपबोर्ड पर कॉपी किया गया।</string>
+    <string name="toast_no_text_to_save">सहेजने के लिए कोई टेक्स्ट नहीं है।</string>
+    <string name="toast_saved_to_downloads">Downloads/AllpickOCR/%1$s में सहेजा गया!</string>
+    <string name="toast_save_txt_failed">TXT सहेजने में विफल: %1$s</string>
+    <string name="pdf_export_title">Allpick OCR निकाला गया दस्तावेज़ (%1$s)</string>
+    <string name="toast_save_pdf_failed">PDF सहेजने में विफल: %1$s</string>
+    <string name="toast_no_text_to_share">साझा करने के लिए कोई टेक्स्ट नहीं है।</string>
+    <string name="chooser_share_text">निकाला गया टेक्स्ट साझा करें</string>
+    <string name="toast_scanner_unavailable">डॉक्यूमेंट स्कैनर शुरू नहीं हो सका। कृपया \'फ़ोटो चुनें\' का उपयोग करें।</string>
+
+    <string name="progress_preparing_ocr">%1$s उच्च-सटीकता विश्लेषण तैयार किया जा रहा है...</string>
+    <string name="progress_extracting_multi">%1$s निकाला जा रहा है (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">%1$s टेक्स्ट सटीकता से निकाला जा रहा है...</string>
+    <string name="error_try_again">कृपया पुनः प्रयास करें।</string>
+    <string name="toast_ocr_error">टेक्स्ट निष्कर्षण त्रुटि: %1$s</string>
+    <string name="progress_converting_pdf">PDF पृष्ठ उच्च रिज़ॉल्यूशन में रेंडर हो रहे हैं...</string>
+    <string name="progress_extracting_pdf">PDF %1$s निष्कर्षण (पृष्ठ %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">PDF निष्कर्षण विफल रहा। कृपया जांचें कि PDF पासवर्ड-सुरक्षित तो नहीं है।</string>
+
+    <string name="meta_no_text_found">कोई टेक्स्ट नहीं मिला · %1$s से.</string>
+    <string name="toast_no_text_detected">कोई टेक्स्ट नहीं मिला। कृपया चुनी गई भाषा या स्पष्टता विकल्प जांचें।</string>
+    <string name="meta_ocr_done">%1$s · %2$d अक्षर · %3$s से.</string>
+
+    <string name="clipboard_label_email">ईमेल</string>
+    <string name="toast_email_copied">ईमेल कॉपी किया गया: %1$s</string>
+    <string name="clipboard_label_phone">फ़ोन नंबर</string>
+    <string name="toast_phone_copied">फ़ोन नंबर कॉपी किया गया: %1$s</string>
+
+    <string name="toast_extract_first">कृपया पहले किसी फ़ोटो या दस्तावेज़ से टेक्स्ट निकालें।</string>
+    <string name="dialog_translate_title">ऑफ़लाइन त्वरित अनुवाद (लक्ष्य भाषा चुनें)</string>
+    <string name="progress_translating">%1$s ऑफ़लाइन मॉडल तैयार हो रहा है और अनुवाद जारी है...</string>
+    <string name="meta_translate_done">अनुवाद पूर्ण → %1$s · %2$d अक्षर</string>
+    <string name="toast_translate_done">%1$s में अनुवाद पूर्ण!</string>
+    <string name="toast_translate_failed">अनुवाद विफल (पहली बार भाषा पैक डाउनलोड हेतु इंटरनेट आवश्यक): %1$s</string>
+
+    <string name="toast_history_empty">अभी कोई सहेजा गया इतिहास नहीं है।</string>
+    <string name="dialog_history_title">हाल का स्कैन इतिहास (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d अक्षर</string>
+    <string name="toast_history_cleared">इतिहास साफ़ कर दिया गया।</string>
+
+    <string name="ocr_page_header">=== [पृष्ठ %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF पृष्ठ %1$d] ===</string>
+    <string name="error_cannot_open_pdf">PDF फ़ाइल नहीं खोली जा सकी।</string>
+    <string name="error_create_download_file">डाउनलोड फ़ाइल बनाने में विफल।</string>
+    <string name="history_default_language">हिन्दी</string>
+    <string name="history_default_source">स्कैन</string>
+
+    <string name="cross_promo_title">Allpick के अन्य मुफ़्त ऐप्स</string>
+    <string name="cross_promo_subtitle">Google Play से सीधे डाउनलोड करें</string>
+    <string name="cross_promo_cta">Google Play पर पाएँ →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (कोरियाई डिफ़ॉल्ट)</string>
+    <string name="ocr_lang_full_en">English · लैटिन डिफ़ॉल्ट</string>
+    <string name="ocr_lang_full_zh">中文 (चीनी सरल व पारंपरिक)</string>
+    <string name="ocr_lang_full_ja">日本語 (जापानी)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (देवनागरी डाउनलोड)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt (वियतनामी)</string>
+    <string name="ocr_lang_full_es">Español (स्पैनिश)</string>
+    <string name="ocr_lang_full_fr">Français (फ़्रेंच)</string>
+    <string name="ocr_lang_full_de">Deutsch (जर्मन)</string>
+    <string name="ocr_lang_full_it">Italiano (इतालवी)</string>
+    <string name="ocr_lang_full_pt">Português (पुर्तगाली)</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (इंडोनेशियाई)</string>
+    <string name="ocr_lang_full_tr">Türkçe (तुर्की)</string>
+
+    <string name="translate_target_en">English (अंग्रेज़ी)</string>
+    <string name="translate_target_ko">한국어 (कोरियाई)</string>
+    <string name="translate_target_zh">中文 (चीनी)</string>
+    <string name="translate_target_ja">日本語 (जापानी)</string>
+    <string name="translate_target_hi">हिन्दी</string>
+    <string name="translate_target_es">Español (स्पैनिश)</string>
+    <string name="translate_target_fr">Français (फ़्रेंच)</string>
+    <string name="translate_target_de">Deutsch (जर्मन)</string>
+    <string name="translate_target_vi">Tiếng Việt (वियतनामी)</string>
+</resources>

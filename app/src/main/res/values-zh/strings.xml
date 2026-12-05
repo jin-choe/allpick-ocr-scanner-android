@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCR 扫描仪</string>
+    <string name="header_title">Allpick AI OCR 扫描仪</string>
+    <string name="header_subtitle">超快本地多语言 · 照片、文档与 PDF 文字提取</string>
+    <string name="btn_history">历史记录</string>
+    <string name="cd_switch_language">切换应用语言</string>
+    <string name="dialog_app_language_title">应用语言</string>
+
+    <string name="label_ocr_languages">识别语言（默认 4 种 · 可按需下载）</string>
+    <string name="btn_add_language">+ 添加语言</string>
+
+    <string name="btn_scan_camera">📷  相机自动扫描文档（自动透视矫正）</string>
+    <string name="btn_pick_gallery">🖼️ 选择照片</string>
+    <string name="btn_pick_pdf">📄 提取 PDF</string>
+    <string name="switch_enhance">文档清晰度增强</string>
+    <string name="switch_merge_lines">合并断行段落</string>
+
+    <string name="progress_extracting_default">正在精准提取文字...</string>
+
+    <string name="label_result_title">提取结果（可直接编辑）</string>
+    <string name="meta_idle">就绪</string>
+    <string name="hint_extracted_text">点击上方相机扫描、选择照片或导入 PDF，提取的文字将立即显示在这里。</string>
+    <string name="label_detected_entities">自动检测到的链接与联系方式（点击打开/复制）</string>
+
+    <string name="btn_copy_all">📋 全部复制</string>
+    <string name="btn_translate_offline">🌐 离线翻译</string>
+    <string name="btn_save_txt">保存 TXT</string>
+    <string name="btn_save_pdf">保存 PDF</string>
+    <string name="btn_share">分享</string>
+    <string name="footer_privacy">🔒 100% 本地设备处理 · 不上传至外部服务器  |  隐私政策</string>
+
+    <string name="action_close">关闭</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_clear_all">全部清除</string>
+
+    <string name="source_camera_scan">相机文档扫描（%1$d 页）</string>
+    <string name="source_gallery_pick">相册照片（%1$d 张）</string>
+    <string name="source_reextract_lang">切换语言重新提取（%1$s）</string>
+    <string name="source_pdf_doc">PDF 文档（%1$d 页）</string>
+    <string name="source_shared_image">分享的照片</string>
+
+    <string name="progress_downloading_lang_model">正在检查并下载 %1$s 语言模型...</string>
+    <string name="toast_lang_ready">%1$s 识别已就绪！</string>
+    <string name="dialog_add_language_title">下载并添加识别语言</string>
+
+    <string name="meta_char_count">%1$d 字</string>
+    <string name="toast_no_text_to_copy">没有可复制的文字。</string>
+    <string name="clipboard_label_ocr">OCR 文字</string>
+    <string name="toast_copied">已复制到剪贴板。</string>
+    <string name="toast_no_text_to_save">没有可保存的文字。</string>
+    <string name="toast_saved_to_downloads">已保存到 Downloads/AllpickOCR/%1$s！</string>
+    <string name="toast_save_txt_failed">保存 TXT 失败：%1$s</string>
+    <string name="pdf_export_title">Allpick OCR 提取文档（%1$s）</string>
+    <string name="toast_save_pdf_failed">保存 PDF 失败：%1$s</string>
+    <string name="toast_no_text_to_share">没有可分享的文字。</string>
+    <string name="chooser_share_text">分享提取的文字</string>
+    <string name="toast_scanner_unavailable">无法启动文档扫描仪，请改用“选择照片”。</string>
+
+    <string name="progress_preparing_ocr">正在准备 %1$s 高精度识别...</string>
+    <string name="progress_extracting_multi">正在精准提取 %1$s（%2$d / %3$d 张）...</string>
+    <string name="progress_extracting_single">正在精准提取 %1$s 文字...</string>
+    <string name="error_try_again">请重试。</string>
+    <string name="toast_ocr_error">文字提取错误：%1$s</string>
+    <string name="progress_converting_pdf">正在高分辨率渲染 PDF 页面...</string>
+    <string name="progress_extracting_pdf">正在提取 PDF（%1$s，第 %2$d / %3$d 页）...</string>
+    <string name="toast_pdf_error">PDF 提取失败，请检查 PDF 是否受密码保护。</string>
+
+    <string name="meta_no_text_found">未识别到文字 · %1$s 秒</string>
+    <string name="toast_no_text_detected">未检测到文字，请检查所选语言或清晰度增强选项。</string>
+    <string name="meta_ocr_done">%1$s · %2$d 字 · %3$s 秒完成</string>
+
+    <string name="clipboard_label_email">电子邮箱</string>
+    <string name="toast_email_copied">已复制邮箱：%1$s</string>
+    <string name="clipboard_label_phone">电话号码</string>
+    <string name="toast_phone_copied">已复制电话号码：%1$s</string>
+
+    <string name="toast_extract_first">请先从照片或文档中提取文字。</string>
+    <string name="dialog_translate_title">离线即时翻译（选择目标语言）</string>
+    <string name="progress_translating">正在准备离线模型并翻译为 %1$s...</string>
+    <string name="meta_translate_done">翻译完成 → %1$s · %2$d 字</string>
+    <string name="toast_translate_done">已翻译为 %1$s！</string>
+    <string name="toast_translate_failed">翻译失败（首次下载语言包需要联网）：%1$s</string>
+
+    <string name="toast_history_empty">暂无保存的提取记录。</string>
+    <string name="dialog_history_title">最近提取记录（%1$d 条）</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d 字</string>
+    <string name="toast_history_cleared">已清空历史记录。</string>
+
+    <string name="ocr_page_header">=== [第 %1$d 页] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF 第 %1$d 页] ===</string>
+    <string name="error_cannot_open_pdf">无法打开 PDF 文件。</string>
+    <string name="error_create_download_file">无法在下载目录创建文件。</string>
+    <string name="history_default_language">中文</string>
+    <string name="history_default_source">扫描</string>
+
+    <string name="cross_promo_title">Allpick 更多免费应用</string>
+    <string name="cross_promo_subtitle">在 Google Play 立即下载</string>
+    <string name="cross_promo_cta">前往 Google Play 获取 →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English（韩语默认）</string>
+    <string name="ocr_lang_full_en">English · 拉丁语默认</string>
+    <string name="ocr_lang_full_zh">中文（简体·繁体）</string>
+    <string name="ocr_lang_full_ja">日本語（日语）</string>
+    <string name="ocr_lang_full_hi">हिन्दी（印地语 · 需下载天城文）</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt（越南语）</string>
+    <string name="ocr_lang_full_es">Español（西班牙语）</string>
+    <string name="ocr_lang_full_fr">Français（法语）</string>
+    <string name="ocr_lang_full_de">Deutsch（德语）</string>
+    <string name="ocr_lang_full_it">Italiano（意大利语）</string>
+    <string name="ocr_lang_full_pt">Português（葡萄牙语）</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia（印度尼西亚语）</string>
+    <string name="ocr_lang_full_tr">Türkçe（土耳其语）</string>
+
+    <string name="translate_target_en">English（英语）</string>
+    <string name="translate_target_ko">한국어（韩语）</string>
+    <string name="translate_target_zh">中文（简体）</string>
+    <string name="translate_target_ja">日本語（日语）</string>
+    <string name="translate_target_hi">हिन्दी（印地语）</string>
+    <string name="translate_target_es">Español（西班牙语）</string>
+    <string name="translate_target_fr">Français（法语）</string>
+    <string name="translate_target_de">Deutsch（德语）</string>
+    <string name="translate_target_vi">Tiếng Việt（越南语）</string>
+</resources>

@@ -16,6 +16,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.IntentSenderRequest
@@ -53,6 +54,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ocrEngine: OcrEngine
 
     // UI references
+    private lateinit var topHeader: LinearLayout
+    private lateinit var mainScrollView: ScrollView
+    private lateinit var btnLanguage: Button
     private lateinit var chipGroupLanguages: ChipGroup
     private lateinit var btnAddLanguage: Button
     private lateinit var btnScanCamera: Button
@@ -98,7 +102,10 @@ class MainActivity : AppCompatActivity() {
                 if (uris.isNotEmpty()) {
                     lastSourceUris = uris
                     lastWasPdf = false
-                    runImageOcr(uris, sourceLabel = "카메라 문서 스캔 (${uris.size}장)")
+                    runImageOcr(
+                        uris,
+                        sourceLabel = getString(R.string.source_camera_scan, uris.size)
+                    )
                 }
             }
         }
@@ -109,7 +116,10 @@ class MainActivity : AppCompatActivity() {
             if (uris.isNotEmpty()) {
                 lastSourceUris = uris
                 lastWasPdf = false
-                runImageOcr(uris, sourceLabel = "사진 선택 (${uris.size}장)")
+                runImageOcr(
+                    uris,
+                    sourceLabel = getString(R.string.source_gallery_pick, uris.size)
+                )
             }
         }
 
@@ -125,12 +135,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBarsHelper.enableEdgeToEdge(
+            window = window,
+            isLightStatusBar = false,
+            isLightNavigationBar = true
+        )
         setContentView(R.layout.activity_main)
 
-        ocrEngine = OcrEngine(applicationContext)
+        ocrEngine = OcrEngine(this)
         selectedLang = OcrLanguageCatalog.getSelectedLanguage(this)
 
         bindViews()
+        applySystemBarInsets()
+        updateLanguageButton()
         renderLanguageBar()
         bindActions()
         initAds()
@@ -144,6 +161,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        topHeader = findViewById(R.id.topHeader)
+        mainScrollView = findViewById(R.id.mainScrollView)
+        btnLanguage = findViewById(R.id.btnLanguage)
         chipGroupLanguages = findViewById(R.id.chipGroupLanguages)
         btnAddLanguage = findViewById(R.id.btnAddLanguage)
         btnScanCamera = findViewById(R.id.btnScanCamera)
@@ -166,6 +186,35 @@ class MainActivity : AppCompatActivity() {
         btnHistory = findViewById(R.id.btnHistory)
         tvPrivacyLink = findViewById(R.id.tvPrivacyLink)
         adContainer = findViewById(R.id.adContainer)
+    }
+
+    private fun applySystemBarInsets() {
+        SystemBarsHelper.applyInsets(
+            view = topHeader,
+            applyTop = true,
+            applyBottom = false,
+            applyLeft = true,
+            applyRight = true
+        )
+        SystemBarsHelper.applyInsets(
+            view = mainScrollView,
+            applyTop = false,
+            applyBottom = false,
+            applyLeft = true,
+            applyRight = true
+        )
+        SystemBarsHelper.applyInsets(
+            view = adContainer,
+            applyTop = false,
+            applyBottom = true,
+            applyLeft = true,
+            applyRight = true,
+            includeIme = true
+        )
+    }
+
+    private fun updateLanguageButton() {
+        btnLanguage.text = LocaleHelper.getButtonLabel(this)
     }
 
     private fun renderLanguageBar() {
@@ -208,12 +257,12 @@ class MainActivity : AppCompatActivity() {
 
         if (lang.requiresExtraModule) {
             scope.launch {
-                showProgress("${lang.shortLabel} 언어 모델 확인·다운로드 중...")
+                showProgress(getString(R.string.progress_downloading_lang_model, lang.shortLabel))
                 ocrEngine.ensureScriptModuleInstalled(lang.script)
                 hideProgress()
                 Toast.makeText(
                     this@MainActivity,
-                    "${lang.shortLabel} 인식 준비 완료!",
+                    getString(R.string.toast_lang_ready, lang.shortLabel),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -224,27 +273,32 @@ class MainActivity : AppCompatActivity() {
             if (lastWasPdf) {
                 runPdfOcr(lastSourceUris.first())
             } else {
-                runImageOcr(lastSourceUris, sourceLabel = "언어 변경 재추출 (${lang.shortLabel})")
+                runImageOcr(
+                    lastSourceUris,
+                    sourceLabel = getString(R.string.source_reextract_lang, lang.shortLabel)
+                )
             }
         }
     }
 
     private fun showAddLanguageDialog() {
         val extras = OcrLanguageCatalog.EXTRA_LANGUAGES
-        val labels = extras.map { it.fullLabel }.toTypedArray()
+        val labels = extras.map { it.getLocalizedFullLabel(this) }.toTypedArray()
 
         AlertDialog.Builder(this)
-            .setTitle("추가 언어 다운로드 · 선택")
+            .setTitle(R.string.dialog_add_language_title)
             .setItems(labels) { _, which ->
                 val chosen = extras[which]
                 OcrLanguageCatalog.addExtraLanguage(this, chosen.id)
                 selectLanguage(chosen)
             }
-            .setNegativeButton("닫기", null)
+            .setNegativeButton(R.string.action_close, null)
             .show()
     }
 
     private fun bindActions() {
+        btnLanguage.setOnClickListener { LocaleHelper.showLanguagePicker(this) }
+
         btnAddLanguage.setOnClickListener { showAddLanguageDialog() }
 
         btnScanCamera.setOnClickListener { startDocumentScanner() }
@@ -273,7 +327,7 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 val content = s?.toString().orEmpty()
                 if (rawExtractedText.isEmpty() && content.isNotEmpty()) {
-                    tvResultMeta.text = "${content.length}자"
+                    tvResultMeta.text = getString(R.string.meta_char_count, content.length)
                 }
             }
         })
@@ -281,11 +335,11 @@ class MainActivity : AppCompatActivity() {
         btnCopyText.setOnClickListener {
             val txt = etExtractedText.text?.toString()?.trim().orEmpty()
             if (txt.isEmpty()) {
-                Toast.makeText(this, "복사할 텍스트가 없습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_no_text_to_copy, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            copyToClipboard("OCR 텍스트", txt)
-            Toast.makeText(this, "클립보드에 복사되었습니다.", Toast.LENGTH_SHORT).show()
+            copyToClipboard(getString(R.string.clipboard_label_ocr), txt)
+            Toast.makeText(this, R.string.toast_copied, Toast.LENGTH_SHORT).show()
         }
 
         btnTranslateText.setOnClickListener { showTranslateDialog() }
@@ -293,43 +347,59 @@ class MainActivity : AppCompatActivity() {
         btnSaveTxt.setOnClickListener {
             val txt = etExtractedText.text?.toString()?.trim().orEmpty()
             if (txt.isEmpty()) {
-                Toast.makeText(this, "저장할 텍스트가 없습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_no_text_to_save, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             try {
                 val fileName = OcrPdfExporter.saveTxtToDownloads(this, txt)
-                Toast.makeText(this, "Downloads/AllpickOCR/$fileName 저장 완료!", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_saved_to_downloads, fileName),
+                    Toast.LENGTH_LONG
+                ).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "TXT 저장 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_save_txt_failed, e.message ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
         btnSavePdf.setOnClickListener {
             val txt = etExtractedText.text?.toString()?.trim().orEmpty()
             if (txt.isEmpty()) {
-                Toast.makeText(this, "저장할 텍스트가 없습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_no_text_to_save, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             try {
-                val title = "Allpick OCR 추출 문서 (${selectedLang.shortLabel})"
+                val title = getString(R.string.pdf_export_title, selectedLang.shortLabel)
                 val fileName = OcrPdfExporter.savePdfToDownloads(this, title, txt)
-                Toast.makeText(this, "Downloads/AllpickOCR/$fileName 저장 완료!", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_saved_to_downloads, fileName),
+                    Toast.LENGTH_LONG
+                ).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "PDF 저장 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_save_pdf_failed, e.message ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
         btnShareText.setOnClickListener {
             val txt = etExtractedText.text?.toString()?.trim().orEmpty()
             if (txt.isEmpty()) {
-                Toast.makeText(this, "공유할 텍스트가 없습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_no_text_to_share, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, txt)
             }
-            startActivity(Intent.createChooser(sendIntent, "추출된 텍스트 공유"))
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.chooser_share_text)))
         }
 
         btnHistory.setOnClickListener { showHistoryDialog() }
@@ -356,7 +426,7 @@ class MainActivity : AppCompatActivity() {
             .addOnFailureListener {
                 Toast.makeText(
                     this,
-                    "문서 스캐너를 시작할 수 없습니다. '사진 선택'을 이용해 주세요.",
+                    R.string.toast_scanner_unavailable,
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -365,7 +435,7 @@ class MainActivity : AppCompatActivity() {
     private fun runImageOcr(uris: List<Uri>, sourceLabel: String) {
         if (isProcessing) return
         isProcessing = true
-        showProgress("${selectedLang.shortLabel} 초정밀 분석 준비 중...")
+        showProgress(getString(R.string.progress_preparing_ocr, selectedLang.shortLabel))
 
         scope.launch {
             try {
@@ -375,16 +445,19 @@ class MainActivity : AppCompatActivity() {
                     enhanceDocumentContrast = switchEnhance.isChecked
                 ) { cur, total ->
                     tvProgressStatus.text = if (total > 1) {
-                        "${selectedLang.shortLabel} 정밀 추출 중 ($cur / $total 장)..."
+                        getString(R.string.progress_extracting_multi, selectedLang.shortLabel, cur, total)
                     } else {
-                        "${selectedLang.shortLabel} 정밀 텍스트 추출 중..."
+                        getString(R.string.progress_extracting_single, selectedLang.shortLabel)
                     }
                 }
                 applyOcrResult(res, sourceLabel)
             } catch (e: Exception) {
                 Toast.makeText(
                     this@MainActivity,
-                    "텍스트 추출 오류: ${e.localizedMessage ?: "다시 시도해 주세요."}",
+                    getString(
+                        R.string.toast_ocr_error,
+                        e.localizedMessage ?: getString(R.string.error_try_again)
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
@@ -397,7 +470,7 @@ class MainActivity : AppCompatActivity() {
     private fun runPdfOcr(pdfUri: Uri) {
         if (isProcessing) return
         isProcessing = true
-        showProgress("PDF 페이지 고해상도 변환 중...")
+        showProgress(getString(R.string.progress_converting_pdf))
 
         scope.launch {
             try {
@@ -406,13 +479,18 @@ class MainActivity : AppCompatActivity() {
                     script = selectedLang.script,
                     enhanceDocumentContrast = switchEnhance.isChecked
                 ) { cur, total ->
-                    tvProgressStatus.text = "PDF ${selectedLang.shortLabel} 추출 중 ($cur / $total 페이지)..."
+                    tvProgressStatus.text = getString(
+                        R.string.progress_extracting_pdf,
+                        selectedLang.shortLabel,
+                        cur,
+                        total
+                    )
                 }
-                applyOcrResult(res, sourceLabel = "PDF 문서 (${res.pageCount}p)")
+                applyOcrResult(res, sourceLabel = getString(R.string.source_pdf_doc, res.pageCount))
             } catch (e: Exception) {
                 Toast.makeText(
                     this@MainActivity,
-                    "PDF 추출 실패: 암호가 걸린 PDF인지 확인해 주세요.",
+                    R.string.toast_pdf_error,
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
@@ -429,10 +507,15 @@ class MainActivity : AppCompatActivity() {
 
         val sec = String.format(Locale.US, "%.2f", res.elapsedMs / 1000.0)
         if (formatted.isEmpty()) {
-            tvResultMeta.text = "인식된 글자 없음 · ${sec}초"
-            Toast.makeText(this, "인식된 텍스트가 없습니다. 언어나 선명화 옵션을 확인해 주세요.", Toast.LENGTH_LONG).show()
+            tvResultMeta.text = getString(R.string.meta_no_text_found, sec)
+            Toast.makeText(this, R.string.toast_no_text_detected, Toast.LENGTH_LONG).show()
         } else {
-            tvResultMeta.text = "${selectedLang.shortLabel} · ${formatted.length}자 · ${sec}초 완료"
+            tvResultMeta.text = getString(
+                R.string.meta_ocr_done,
+                selectedLang.shortLabel,
+                formatted.length,
+                sec
+            )
             OcrHistoryStore.saveNew(this, selectedLang.shortLabel, sourceLabel, formatted)
             maybeShowPoliteInterstitial()
         }
@@ -461,8 +544,12 @@ class MainActivity : AppCompatActivity() {
             val chip = Chip(this).apply {
                 this.text = "✉️ $email"
                 setOnClickListener {
-                    copyToClipboard("이메일", email)
-                    Toast.makeText(this@MainActivity, "이메일 복사됨: $email", Toast.LENGTH_SHORT).show()
+                    copyToClipboard(getString(R.string.clipboard_label_email), email)
+                    Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_email_copied, email),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
             chipGroupEntities.addView(chip)
@@ -471,8 +558,12 @@ class MainActivity : AppCompatActivity() {
             val chip = Chip(this).apply {
                 this.text = "📞 $phone"
                 setOnClickListener {
-                    copyToClipboard("전화번호", phone)
-                    Toast.makeText(this@MainActivity, "전화번호 복사됨: $phone", Toast.LENGTH_SHORT).show()
+                    copyToClipboard(getString(R.string.clipboard_label_phone), phone)
+                    Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.toast_phone_copied, phone),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
             chipGroupEntities.addView(chip)
@@ -482,28 +573,29 @@ class MainActivity : AppCompatActivity() {
     private fun showTranslateDialog() {
         val currentText = etExtractedText.text?.toString()?.trim().orEmpty()
         if (currentText.isEmpty()) {
-            Toast.makeText(this, "먼저 사진이나 문서에서 텍스트를 추출해 주세요.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.toast_extract_first, Toast.LENGTH_SHORT).show()
             return
         }
 
         val targets = listOf(
-            "한국어 (Korean)" to TranslateLanguage.KOREAN,
-            "English (영어)" to TranslateLanguage.ENGLISH,
-            "日本語 (일본어)" to TranslateLanguage.JAPANESE,
-            "中文 (중국어)" to TranslateLanguage.CHINESE,
-            "Español (스페인어)" to TranslateLanguage.SPANISH,
-            "Français (프랑스어)" to TranslateLanguage.FRENCH,
-            "Deutsch (독일어)" to TranslateLanguage.GERMAN,
-            "Tiếng Việt (베트남어)" to TranslateLanguage.VIETNAMESE
+            getString(R.string.translate_target_en) to TranslateLanguage.ENGLISH,
+            getString(R.string.translate_target_ko) to TranslateLanguage.KOREAN,
+            getString(R.string.translate_target_zh) to TranslateLanguage.CHINESE,
+            getString(R.string.translate_target_ja) to TranslateLanguage.JAPANESE,
+            getString(R.string.translate_target_hi) to TranslateLanguage.HINDI,
+            getString(R.string.translate_target_es) to TranslateLanguage.SPANISH,
+            getString(R.string.translate_target_fr) to TranslateLanguage.FRENCH,
+            getString(R.string.translate_target_de) to TranslateLanguage.GERMAN,
+            getString(R.string.translate_target_vi) to TranslateLanguage.VIETNAMESE
         )
 
         AlertDialog.Builder(this)
-            .setTitle("오프라인 즉시 번역 (대상 언어 선택)")
+            .setTitle(R.string.dialog_translate_title)
             .setItems(targets.map { it.first }.toTypedArray()) { _, idx ->
                 val (label, targetCode) = targets[idx]
                 runOfflineTranslation(currentText, selectedLang.translateLangCode, targetCode, label)
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(R.string.action_cancel, null)
             .show()
     }
 
@@ -515,17 +607,28 @@ class MainActivity : AppCompatActivity() {
     ) {
         if (isProcessing) return
         isProcessing = true
-        showProgress("$targetLabel 오프라인 번역 모델 준비 및 번역 중...")
+        showProgress(getString(R.string.progress_translating, targetLabel))
         scope.launch {
             try {
                 val translated = ocrEngine.translateOffline(text, sourceCode, targetCode)
                 etExtractedText.setText(translated)
-                tvResultMeta.text = "번역 완료 → $targetLabel · ${translated.length}자"
-                Toast.makeText(this@MainActivity, "$targetLabel 번역 완료!", Toast.LENGTH_SHORT).show()
+                tvResultMeta.text = getString(
+                    R.string.meta_translate_done,
+                    targetLabel,
+                    translated.length
+                )
+                Toast.makeText(
+                    this@MainActivity,
+                    getString(R.string.toast_translate_done, targetLabel),
+                    Toast.LENGTH_SHORT
+                ).show()
             } catch (e: Exception) {
                 Toast.makeText(
                     this@MainActivity,
-                    "번역 실패 (최초 1회 언어팩 다운로드에 인터넷 필요): ${e.localizedMessage}",
+                    getString(
+                        R.string.toast_translate_failed,
+                        e.localizedMessage ?: getString(R.string.error_try_again)
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
@@ -538,30 +641,35 @@ class MainActivity : AppCompatActivity() {
     private fun showHistoryDialog() {
         val items = OcrHistoryStore.load(this)
         if (items.isEmpty()) {
-            Toast.makeText(this, "아직 저장된 추출 기록이 없습니다.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.toast_history_empty, Toast.LENGTH_SHORT).show()
             return
         }
 
-        val fmt = SimpleDateFormat("MM/dd HH:mm", Locale.KOREA)
+        val fmt = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault())
         val labels = items.map { item ->
             val preview = item.text.replace("\n", " ").take(36)
             "[${item.languageLabel}] ${fmt.format(Date(item.timestampMs))}\n$preview"
         }.toTypedArray()
 
         AlertDialog.Builder(this)
-            .setTitle("최근 추출 보관함 (${items.size}건)")
+            .setTitle(getString(R.string.dialog_history_title, items.size))
             .setItems(labels) { _, which ->
                 val picked = items[which]
                 rawExtractedText = picked.text
                 etExtractedText.setText(picked.text)
-                tvResultMeta.text = "${picked.languageLabel} · ${picked.sourceLabel} · ${picked.text.length}자"
+                tvResultMeta.text = getString(
+                    R.string.meta_history_picked,
+                    picked.languageLabel,
+                    picked.sourceLabel,
+                    picked.text.length
+                )
                 updateEntityChips(picked.text)
             }
-            .setNeutralButton("전체 삭제") { _, _ ->
+            .setNeutralButton(R.string.action_clear_all) { _, _ ->
                 OcrHistoryStore.clearAll(this)
-                Toast.makeText(this, "보관함이 비워졌습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_history_cleared, Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("닫기", null)
+            .setNegativeButton(R.string.action_close, null)
             .show()
     }
 
@@ -576,7 +684,10 @@ class MainActivity : AppCompatActivity() {
             if (uri != null) {
                 lastSourceUris = listOf(uri)
                 lastWasPdf = false
-                runImageOcr(listOf(uri), sourceLabel = "공유된 사진")
+                runImageOcr(
+                    listOf(uri),
+                    sourceLabel = getString(R.string.source_shared_image)
+                )
             }
         }
     }
@@ -648,6 +759,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateLanguageButton()
         adView?.resume()
     }
 

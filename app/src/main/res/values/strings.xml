@@ -1,4 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OCR 스캐너</string>
+    <string name="app_name">OCR Scanner</string>
+    <string name="header_title">Allpick AI OCR Scanner</string>
+    <string name="header_subtitle">Fast on-device multilingual · Photo, Document &amp; PDF OCR</string>
+    <string name="btn_history">History</string>
+    <string name="cd_switch_language">Switch app language</string>
+    <string name="dialog_app_language_title">App Language</string>
+
+    <string name="label_ocr_languages">OCR Language (4 default · download more)</string>
+    <string name="btn_add_language">+ Add</string>
+
+    <string name="btn_scan_camera">📷  Auto Document Scan (Perspective Deskew)</string>
+    <string name="btn_pick_gallery">🖼️ Pick Photos</string>
+    <string name="btn_pick_pdf">📄 Extract PDF</string>
+    <string name="switch_enhance">Document contrast boost</string>
+    <string name="switch_merge_lines">Merge line breaks</string>
+
+    <string name="progress_extracting_default">Extracting text accurately...</string>
+
+    <string name="label_result_title">Extracted Text (Editable)</string>
+    <string name="meta_idle">Ready</string>
+    <string name="hint_extracted_text">Scan a document, pick photos, or open a PDF above to see extracted text here.</string>
+    <string name="label_detected_entities">Detected Links &amp; Contacts (tap to open or copy)</string>
+
+    <string name="btn_copy_all">📋 Copy All</string>
+    <string name="btn_translate_offline">🌐 Offline Translate</string>
+    <string name="btn_save_txt">Save TXT</string>
+    <string name="btn_save_pdf">Save PDF</string>
+    <string name="btn_share">Share</string>
+    <string name="footer_privacy">🔒 100% On-Device Processing · Never Uploaded  |  Privacy Policy</string>
+
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear_all">Clear All</string>
+
+    <string name="source_camera_scan">Camera Scan (%1$d)</string>
+    <string name="source_gallery_pick">Photos (%1$d)</string>
+    <string name="source_reextract_lang">Re-extracted (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$dp)</string>
+    <string name="source_shared_image">Shared Photo</string>
+
+    <string name="progress_downloading_lang_model">Checking &amp; downloading %1$s model...</string>
+    <string name="toast_lang_ready">%1$s recognition ready!</string>
+    <string name="dialog_add_language_title">Download &amp; Add OCR Language</string>
+
+    <string name="meta_char_count">%1$d chars</string>
+    <string name="toast_no_text_to_copy">No text to copy.</string>
+    <string name="clipboard_label_ocr">OCR Text</string>
+    <string name="toast_copied">Copied to clipboard.</string>
+    <string name="toast_no_text_to_save">No text to save.</string>
+    <string name="toast_saved_to_downloads">Saved to Downloads/AllpickOCR/%1$s!</string>
+    <string name="toast_save_txt_failed">Failed to save TXT: %1$s</string>
+    <string name="pdf_export_title">Allpick OCR Extracted Document (%1$s)</string>
+    <string name="toast_save_pdf_failed">Failed to save PDF: %1$s</string>
+    <string name="toast_no_text_to_share">No text to share.</string>
+    <string name="chooser_share_text">Share extracted text</string>
+    <string name="toast_scanner_unavailable">Unable to start Document Scanner. Please use \'Pick Photos\' instead.</string>
+
+    <string name="progress_preparing_ocr">Preparing %1$s high-precision scan...</string>
+    <string name="progress_extracting_multi">Extracting %1$s (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">Extracting %1$s text accurately...</string>
+    <string name="error_try_again">Please try again.</string>
+    <string name="toast_ocr_error">Text extraction error: %1$s</string>
+    <string name="progress_converting_pdf">Rendering PDF pages in high resolution...</string>
+    <string name="progress_extracting_pdf">Extracting PDF in %1$s (page %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">PDF extraction failed. Please check if the PDF is password-protected.</string>
+
+    <string name="meta_no_text_found">No text detected · %1$ss</string>
+    <string name="toast_no_text_detected">No text detected. Check the selected language or contrast option.</string>
+    <string name="meta_ocr_done">%1$s · %2$d chars · %3$ss</string>
+
+    <string name="clipboard_label_email">Email</string>
+    <string name="toast_email_copied">Email copied: %1$s</string>
+    <string name="clipboard_label_phone">Phone</string>
+    <string name="toast_phone_copied">Phone copied: %1$s</string>
+
+    <string name="toast_extract_first">Please extract text from a photo or document first.</string>
+    <string name="dialog_translate_title">Instant Offline Translate (Choose Target)</string>
+    <string name="progress_translating">Preparing offline model &amp; translating to %1$s...</string>
+    <string name="meta_translate_done">Translated → %1$s · %2$d chars</string>
+    <string name="toast_translate_done">Translated to %1$s!</string>
+    <string name="toast_translate_failed">Translation failed (internet required once to download language pack): %1$s</string>
+
+    <string name="toast_history_empty">No saved scan history yet.</string>
+    <string name="dialog_history_title">Recent Scan History (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d chars</string>
+    <string name="toast_history_cleared">History cleared.</string>
+
+    <string name="ocr_page_header">=== [Page %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF Page %1$d] ===</string>
+    <string name="error_cannot_open_pdf">Unable to open PDF file.</string>
+    <string name="error_create_download_file">Failed to create file in Downloads.</string>
+    <string name="history_default_language">English</string>
+    <string name="history_default_source">Scan</string>
+
+    <string name="cross_promo_title">More Free Apps by Allpick</string>
+    <string name="cross_promo_subtitle">Download directly on Google Play</string>
+    <string name="cross_promo_cta">Get on Google Play →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (Korean Default)</string>
+    <string name="ocr_lang_full_en">English · Latin Default</string>
+    <string name="ocr_lang_full_zh">中文 (Chinese Simplified &amp; Traditional)</string>
+    <string name="ocr_lang_full_ja">日本語 (Japanese)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (Hindi · Devanagari download)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt (Vietnamese)</string>
+    <string name="ocr_lang_full_es">Español (Spanish)</string>
+    <string name="ocr_lang_full_fr">Français (French)</string>
+    <string name="ocr_lang_full_de">Deutsch (German)</string>
+    <string name="ocr_lang_full_it">Italiano (Italian)</string>
+    <string name="ocr_lang_full_pt">Português (Portuguese)</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (Indonesian)</string>
+    <string name="ocr_lang_full_tr">Türkçe (Turkish)</string>
+
+    <string name="translate_target_en">English</string>
+    <string name="translate_target_ko">한국어 (Korean)</string>
+    <string name="translate_target_zh">中文 (Chinese)</string>
+    <string name="translate_target_ja">日本語 (Japanese)</string>
+    <string name="translate_target_hi">हिन्दी (Hindi)</string>
+    <string name="translate_target_es">Español (Spanish)</string>
+    <string name="translate_target_fr">Français (French)</string>
+    <string name="translate_target_de">Deutsch (German)</string>
+    <string name="translate_target_vi">Tiếng Việt (Vietnamese)</string>
 </resources>

@@ -59,7 +59,7 @@ class OcrEngine(private val context: Context) {
         return withContext(Dispatchers.IO) {
             try {
                 val recognizer = getRecognizer(script)
-                val client = ModuleInstall.getClient(context)
+                val client = ModuleInstall.getClient(context.applicationContext)
                 val availability = client.areModulesAvailable(recognizer).await()
                 if (availability.areModulesAvailable()) {
                     true
@@ -97,7 +97,8 @@ class OcrEngine(private val context: Context) {
                 val text = OcrTextProcessor.extractOrderedText(result)
                 if (text.isNotEmpty()) {
                     if (uris.size > 1) {
-                        outputs.add("=== [${idx + 1}페이지] ===\n$text")
+                        val header = context.getString(R.string.ocr_page_header, idx + 1)
+                        outputs.add("$header\n$text")
                     } else {
                         outputs.add(text)
                     }
@@ -127,7 +128,7 @@ class OcrEngine(private val context: Context) {
         var processedPages = 0
 
         val pfd = context.contentResolver.openFileDescriptor(pdfUri, "r")
-            ?: throw IllegalStateException("PDF 파일을 열 수 없습니다.")
+            ?: throw IllegalStateException(context.getString(R.string.error_cannot_open_pdf))
 
         pfd.use { descriptor ->
             PdfRenderer(descriptor).use { renderer ->
@@ -153,7 +154,8 @@ class OcrEngine(private val context: Context) {
                             val extracted = OcrTextProcessor.extractOrderedText(visionText)
                             if (extracted.isNotEmpty()) {
                                 if (total > 1) {
-                                    outputs.add("=== [PDF ${i + 1}페이지] ===\n$extracted")
+                                    val header = context.getString(R.string.ocr_pdf_page_header, i + 1)
+                                    outputs.add("$header\n$extracted")
                                 } else {
                                     outputs.add(extracted)
                                 }

@@ -1,9 +1,16 @@
 package org.allpick.ocrscanner
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.View
 import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.Insets
+import androidx.core.os.LocaleListCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.chip.ChipGroup
 import org.junit.Assert.assertEquals
@@ -31,12 +38,14 @@ class MainActivityRuntimeTest {
         assertNotNull(chipGroup)
         assertEquals("Default top bar must have 4 languages (KO, EN, ZH, JA)", 4, chipGroup.childCount)
 
+        val btnLanguage = activity.findViewById<Button>(R.id.btnLanguage)
         val btnScan = activity.findViewById<Button>(R.id.btnScanCamera)
         val btnGallery = activity.findViewById<Button>(R.id.btnPickGallery)
         val btnPdf = activity.findViewById<Button>(R.id.btnPickPdf)
         val btnCopy = activity.findViewById<Button>(R.id.btnCopyText)
         val btnTranslate = activity.findViewById<Button>(R.id.btnTranslateText)
 
+        assertTrue(btnLanguage.visibility == View.VISIBLE)
         assertTrue(btnScan.visibility == View.VISIBLE)
         assertTrue(btnGallery.visibility == View.VISIBLE)
         assertTrue(btnPdf.visibility == View.VISIBLE)
@@ -53,8 +62,109 @@ class MainActivityRuntimeTest {
     }
 
     @Test
+    fun allFiveUiLocales_loadCleanlyAndLaunchMainActivity() {
+        val expectedByLocale = listOf(
+            Triple("en", "OCR Scanner", "🌐 EN"),
+            Triple("ko", "OCR 스캐너", "🌐 KO"),
+            Triple("zh", "OCR 扫描仪", "🌐 中文"),
+            Triple("ja", "OCR スキャナー", "🌐 日本語"),
+            Triple("hi", "OCR स्कैनर", "🌐 हिन्दी")
+        )
+
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+        try {
+            for ((tag, expectedAppName, expectedLangBtn) in expectedByLocale) {
+                RuntimeEnvironment.setQualifiers("+$tag")
+                val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+                assertEquals("app_name mismatch for locale $tag", expectedAppName, activity.getString(R.string.app_name))
+
+                val btnLanguage = activity.findViewById<Button>(R.id.btnLanguage)
+                assertEquals("Language button label mismatch for locale $tag", expectedLangBtn, btnLanguage.text.toString())
+
+                val tvHeaderTitle = activity.findViewById<TextView>(R.id.tvHeaderTitle)
+                assertEquals(activity.getString(R.string.header_title), tvHeaderTitle.text.toString())
+
+                // Verify multi-argument formatted strings resolve cleanly in every locale
+                assertTrue(activity.getString(R.string.progress_extracting_multi, "English", 1, 3).isNotBlank())
+                assertTrue(activity.getString(R.string.progress_extracting_pdf, "English", 2, 5).isNotBlank())
+                assertTrue(activity.getString(R.string.meta_ocr_done, "English", 120, "0.42").isNotBlank())
+                assertTrue(activity.getString(R.string.meta_translate_done, "English", 95).isNotBlank())
+                assertTrue(activity.getString(R.string.meta_history_picked, "English", "Scan", 80).isNotBlank())
+                assertTrue(activity.getString(R.string.cross_promo_title).isNotBlank())
+            }
+        } finally {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            RuntimeEnvironment.setQualifiers("+en")
+        }
+    }
+
+    @Test
+    fun windowInsets_applyEdgeToEdgePaddingWithoutCompounding() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+        val rootContainer = activity.findViewById<View>(R.id.rootContainer)
+        val topHeader = activity.findViewById<View>(R.id.topHeader)
+        val mainScrollView = activity.findViewById<View>(R.id.mainScrollView)
+        val adContainer = activity.findViewById<View>(R.id.adContainer)
+
+        val initialHeaderTop = topHeader.paddingTop
+        val initialHeaderLeft = topHeader.paddingLeft
+        val initialHeaderRight = topHeader.paddingRight
+        val initialScrollLeft = mainScrollView.paddingLeft
+        val initialScrollRight = mainScrollView.paddingRight
+        val initialAdBottom = adContainer.paddingBottom
+        val initialAdLeft = adContainer.paddingLeft
+        val initialAdRight = adContainer.paddingRight
+
+        val statusBarTop = 84
+        val navBarBottom = 126
+        val sideCutoutLeft = 24
+        val sideCutoutRight = 16
+
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(
+                WindowInsetsCompat.Type.systemBars(),
+                Insets.of(sideCutoutLeft, statusBarTop, sideCutoutRight, navBarBottom)
+            )
+            .build()
+
+        // First dispatch
+        ViewCompat.dispatchApplyWindowInsets(rootContainer, insets)
+        assertEquals(initialHeaderTop + statusBarTop, topHeader.paddingTop)
+        assertEquals(initialHeaderLeft + sideCutoutLeft, topHeader.paddingLeft)
+        assertEquals(initialHeaderRight + sideCutoutRight, topHeader.paddingRight)
+        assertEquals(initialScrollLeft + sideCutoutLeft, mainScrollView.paddingLeft)
+        assertEquals(initialScrollRight + sideCutoutRight, mainScrollView.paddingRight)
+        assertEquals(initialAdBottom + navBarBottom, adContainer.paddingBottom)
+        assertEquals(initialAdLeft + sideCutoutLeft, adContainer.paddingLeft)
+        assertEquals(initialAdRight + sideCutoutRight, adContainer.paddingRight)
+
+        // Repeated dispatches must NOT compound padding
+        ViewCompat.dispatchApplyWindowInsets(rootContainer, insets)
+        ViewCompat.dispatchApplyWindowInsets(rootContainer, insets)
+        assertEquals(initialHeaderTop + statusBarTop, topHeader.paddingTop)
+        assertEquals(initialHeaderLeft + sideCutoutLeft, topHeader.paddingLeft)
+        assertEquals(initialHeaderRight + sideCutoutRight, topHeader.paddingRight)
+        assertEquals(initialAdBottom + navBarBottom, adContainer.paddingBottom)
+
+        // Updated insets replace previous insets cleanly (still relative to initial padding)
+        val updatedInsets = WindowInsetsCompat.Builder()
+            .setInsets(
+                WindowInsetsCompat.Type.systemBars(),
+                Insets.of(0, 96, 0, 48)
+            )
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(rootContainer, updatedInsets)
+        assertEquals(initialHeaderTop + 96, topHeader.paddingTop)
+        assertEquals(initialHeaderLeft, topHeader.paddingLeft)
+        assertEquals(initialHeaderRight, topHeader.paddingRight)
+        assertEquals(initialAdBottom + 48, adContainer.paddingBottom)
+    }
+
+    @Test
     fun languageCatalog_addsAndPersistsExtraLanguage() {
-        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
         OcrLanguageCatalog.addExtraLanguage(ctx, "hi")
         OcrLanguageCatalog.setSelectedLanguage(ctx, "hi")
 
@@ -90,7 +200,7 @@ class MainActivityRuntimeTest {
 
     @Test
     fun historyStore_savesAndDeletesEntries() {
-        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
         OcrHistoryStore.clearAll(ctx)
         val saved = OcrHistoryStore.saveNew(ctx, "한국어", "사진 선택", "추출된 샘플 텍스트")
         val loaded = OcrHistoryStore.load(ctx)

@@ -52,7 +52,11 @@ object OcrPdfExporter {
     /**
      * Generates a clean multi-page A4 PDF containing the extracted OCR text.
      */
-    fun buildPdfBytes(title: String, bodyText: String): ByteArray {
+    fun buildPdfBytes(
+        title: String,
+        bodyText: String,
+        footerAppName: String = "Allpick AI OCR Scanner"
+    ): ByteArray {
         val doc = PdfDocument()
         val contentWidth = PAGE_WIDTH - MARGIN_X * 2
         val maxContentHeight = PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM
@@ -111,7 +115,7 @@ object OcrPdfExporter {
             }
 
             canvas.drawText(
-                "Allpick AI OCR 스캐너 · Page $pageNum",
+                "$footerAppName · Page $pageNum",
                 MARGIN_X.toFloat(),
                 (PAGE_HEIGHT - 24).toFloat(),
                 footerPaint
@@ -139,7 +143,7 @@ object OcrPdfExporter {
     fun savePdfToDownloads(context: Context, title: String, text: String): String {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val filename = "Allpick_OCR_$stamp.pdf"
-        val bytes = buildPdfBytes(title, text)
+        val bytes = buildPdfBytes(title, text, context.getString(R.string.header_title))
         saveBytesToDownloads(context, filename, "application/pdf", bytes)
         return filename
     }
@@ -147,7 +151,9 @@ object OcrPdfExporter {
     fun createShareablePdfUri(context: Context, title: String, text: String): Uri {
         val dir = File(context.cacheDir, "shared_ocr").apply { mkdirs() }
         val file = File(dir, "Allpick_OCR_Result.pdf")
-        FileOutputStream(file).use { it.write(buildPdfBytes(title, text)) }
+        FileOutputStream(file).use {
+            it.write(buildPdfBytes(title, text, context.getString(R.string.header_title)))
+        }
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
@@ -166,7 +172,7 @@ object OcrPdfExporter {
             }
             val resolver = context.contentResolver
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: throw IllegalStateException("다운로드 파일 생성 실패")
+                ?: throw IllegalStateException(context.getString(R.string.error_create_download_file))
             resolver.openOutputStream(uri)?.use { it.write(bytes) }
             values.clear()
             values.put(MediaStore.Downloads.IS_PENDING, 0)

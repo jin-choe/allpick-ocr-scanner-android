@@ -1,6 +1,7 @@
 package org.allpick.ocrscanner
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.google.mlkit.nl.translate.TranslateLanguage
 import org.json.JSONArray
 
@@ -16,18 +17,22 @@ data class OcrLanguageOption(
     val id: String,
     val shortLabel: String,
     val fullLabel: String,
+    @StringRes val fullLabelRes: Int,
     val script: OcrScript,
     val translateLangCode: String,
     val isDefault: Boolean = false,
     val requiresExtraModule: Boolean = false
-)
+) {
+    fun getLocalizedFullLabel(context: Context): String = context.getString(fullLabelRes)
+}
 
 object OcrLanguageCatalog {
     val DEFAULT_LANGUAGES: List<OcrLanguageOption> = listOf(
         OcrLanguageOption(
             id = "ko",
             shortLabel = "한국어",
-            fullLabel = "한국어 + 영어 (기본)",
+            fullLabel = "한국어 + English (Korean Default)",
+            fullLabelRes = R.string.ocr_lang_full_ko,
             script = OcrScript.KOREAN,
             translateLangCode = TranslateLanguage.KOREAN,
             isDefault = true
@@ -35,7 +40,8 @@ object OcrLanguageCatalog {
         OcrLanguageOption(
             id = "en",
             shortLabel = "English",
-            fullLabel = "English · 라틴 기본",
+            fullLabel = "English · Latin Default",
+            fullLabelRes = R.string.ocr_lang_full_en,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.ENGLISH,
             isDefault = true
@@ -43,7 +49,8 @@ object OcrLanguageCatalog {
         OcrLanguageOption(
             id = "zh",
             shortLabel = "中文",
-            fullLabel = "中文 (간체·번체)",
+            fullLabel = "中文 (Chinese Simplified & Traditional)",
+            fullLabelRes = R.string.ocr_lang_full_zh,
             script = OcrScript.CHINESE,
             translateLangCode = TranslateLanguage.CHINESE,
             isDefault = true
@@ -51,7 +58,8 @@ object OcrLanguageCatalog {
         OcrLanguageOption(
             id = "ja",
             shortLabel = "日本語",
-            fullLabel = "日本語 (일본어)",
+            fullLabel = "日本語 (Japanese)",
+            fullLabelRes = R.string.ocr_lang_full_ja,
             script = OcrScript.JAPANESE,
             translateLangCode = TranslateLanguage.JAPANESE,
             isDefault = true
@@ -62,7 +70,8 @@ object OcrLanguageCatalog {
         OcrLanguageOption(
             id = "hi",
             shortLabel = "हिन्दी",
-            fullLabel = "हिन्दी (힌디어 · 데바나가리 다운로드)",
+            fullLabel = "हिन्दी (Hindi · Devanagari download)",
+            fullLabelRes = R.string.ocr_lang_full_hi,
             script = OcrScript.DEVANAGARI,
             translateLangCode = TranslateLanguage.HINDI,
             requiresExtraModule = true
@@ -70,56 +79,64 @@ object OcrLanguageCatalog {
         OcrLanguageOption(
             id = "vi",
             shortLabel = "Tiếng Việt",
-            fullLabel = "Tiếng Việt (베트남어)",
+            fullLabel = "Tiếng Việt (Vietnamese)",
+            fullLabelRes = R.string.ocr_lang_full_vi,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.VIETNAMESE
         ),
         OcrLanguageOption(
             id = "es",
             shortLabel = "Español",
-            fullLabel = "Español (스페인어)",
+            fullLabel = "Español (Spanish)",
+            fullLabelRes = R.string.ocr_lang_full_es,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.SPANISH
         ),
         OcrLanguageOption(
             id = "fr",
             shortLabel = "Français",
-            fullLabel = "Français (프랑스어)",
+            fullLabel = "Français (French)",
+            fullLabelRes = R.string.ocr_lang_full_fr,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.FRENCH
         ),
         OcrLanguageOption(
             id = "de",
             shortLabel = "Deutsch",
-            fullLabel = "Deutsch (독일어)",
+            fullLabel = "Deutsch (German)",
+            fullLabelRes = R.string.ocr_lang_full_de,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.GERMAN
         ),
         OcrLanguageOption(
             id = "it",
             shortLabel = "Italiano",
-            fullLabel = "Italiano (이탈리아어)",
+            fullLabel = "Italiano (Italian)",
+            fullLabelRes = R.string.ocr_lang_full_it,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.ITALIAN
         ),
         OcrLanguageOption(
             id = "pt",
             shortLabel = "Português",
-            fullLabel = "Português (포르투갈어)",
+            fullLabel = "Português (Portuguese)",
+            fullLabelRes = R.string.ocr_lang_full_pt,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.PORTUGUESE
         ),
         OcrLanguageOption(
             id = "id",
             shortLabel = "Indonesia",
-            fullLabel = "Bahasa Indonesia (인도네시아어)",
+            fullLabel = "Bahasa Indonesia (Indonesian)",
+            fullLabelRes = R.string.ocr_lang_full_id,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.INDONESIAN
         ),
         OcrLanguageOption(
             id = "tr",
             shortLabel = "Türkçe",
-            fullLabel = "Türkçe (튀르키예어)",
+            fullLabel = "Türkçe (Turkish)",
+            fullLabelRes = R.string.ocr_lang_full_tr,
             script = OcrScript.LATIN,
             translateLangCode = TranslateLanguage.TURKISH
         )
