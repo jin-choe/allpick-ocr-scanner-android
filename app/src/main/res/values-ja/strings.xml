@@ -121,4 +121,27 @@
     <string name="translate_target_fr">Français（フランス語）</string>
     <string name="translate_target_de">Deutsch（ドイツ語）</string>
     <string name="translate_target_vi">Tiếng Việt（ベトナム語）</string>
+
+    <string name="btn_remove_ads">✨ 広告を非表示</string>
+    <string name="btn_ad_free_active">✓ 広告非表示 有効</string>
+    <string name="ad_free_dialog_title">すべての広告を非表示</string>
+    <string name="ad_free_dialog_subtitle">バナー広告や全画面広告をすべて非表示にし、快適にOCRスキャンを利用できます。</string>
+    <string name="ad_free_active_badge">✓ 広告非表示サブスクリプション有効</string>
+    <string name="ad_free_plan_monthly_title">月額プラン</string>
+    <string name="ad_free_plan_monthly_desc">毎月自動更新 · Google Playでいつでも解約可能</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / 月</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / 月</string>
+    <string name="ad_free_plan_yearly_title">年額プラン</string>
+    <string name="ad_free_badge_50_off">50% OFF</string>
+    <string name="ad_free_plan_yearly_desc">最もお得 · 月額プランより50%お得</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / 年</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / 年</string>
+    <string name="ad_free_dialog_note">お支払いはGoogle Playアカウントに請求され、Playストアの設定からいつでも管理・解約できます。</string>
+    <string name="ad_free_restore_purchases">購入を復元</string>
+    <string name="billing_not_ready">Google Playの課金情報を読み込み中です。Playストアへの接続を確認して、しばらくしてからもう一度お試しください。</string>
+    <string name="billing_already_subscribed">すでに広告非表示サブスクリプションをご利用中です。</string>
+    <string name="billing_restore_success">広告非表示サブスクリプションを復元しました！</string>
+    <string name="billing_restore_none">このGoogleアカウントで有効な広告非表示サブスクリプションが見つかりませんでした。</string>
+    <string name="billing_purchase_success">ありがとうございます！すべての広告が非表示になりました。</string>
+    <string name="billing_launch_failed">Google Play決済画面を開けませんでした。もう一度お試しください。</string>
 </resources>

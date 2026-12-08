@@ -121,4 +121,27 @@
     <string name="translate_target_fr">Français (फ़्रेंच)</string>
     <string name="translate_target_de">Deutsch (जर्मन)</string>
     <string name="translate_target_vi">Tiếng Việt (वियतनामी)</string>
+
+    <string name="btn_remove_ads">✨ विज्ञापन हटाएँ</string>
+    <string name="btn_ad_free_active">✓ विज्ञापन-मुक्त सक्रिय</string>
+    <string name="ad_free_dialog_title">सभी विज्ञापन हटाएँ</string>
+    <string name="ad_free_dialog_subtitle">सभी बैनर और फ़ुल-स्क्रीन विज्ञापन हटाएँ और तेज़, बिना रुकावट OCR स्कैनिंग का आनंद लें।</string>
+    <string name="ad_free_active_badge">✓ विज्ञापन-मुक्त सदस्यता सक्रिय है</string>
+    <string name="ad_free_plan_monthly_title">मासिक प्लान</string>
+    <string name="ad_free_plan_monthly_desc">मासिक स्वतः नवीनीकरण · Google Play में कभी भी रद्द करें</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / माह</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / माह</string>
+    <string name="ad_free_plan_yearly_title">वार्षिक प्लान</string>
+    <string name="ad_free_badge_50_off">50% छूट</string>
+    <string name="ad_free_plan_yearly_desc">सर्वश्रेष्ठ मूल्य · मासिक प्लान की तुलना में 50% बचाएँ</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / वर्ष</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / वर्ष</string>
+    <string name="ad_free_dialog_note">सदस्यता का बिल Google Play खाते से लिया जाता है और इसे Play Store सेटिंग्स में कभी भी प्रबंधित या रद्द किया जा सकता है।</string>
+    <string name="ad_free_restore_purchases">खरीदारी पुनर्स्थापित करें</string>
+    <string name="billing_not_ready">Google Play बिलिंग अभी तैयार नहीं है। कृपया अपना Play Store कनेक्शन जांचें और थोड़ी देर बाद पुनः प्रयास करें।</string>
+    <string name="billing_already_subscribed">आपकी विज्ञापन-मुक्त सदस्यता पहले से सक्रिय है।</string>
+    <string name="billing_restore_success">विज्ञापन-मुक्त सदस्यता पुनर्स्थापित हो गई!</string>
+    <string name="billing_restore_none">इस Google खाते पर कोई सक्रिय विज्ञापन-मुक्त सदस्यता नहीं मिली।</string>
+    <string name="billing_purchase_success">धन्यवाद! सभी विज्ञापन हटा दिए गए हैं।</string>
+    <string name="billing_launch_failed">Google Play चेकआउट शुरू नहीं हो सका। कृपया पुनः प्रयास करें।</string>
 </resources>

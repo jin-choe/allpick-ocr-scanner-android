@@ -121,4 +121,27 @@
     <string name="translate_target_fr">Français (프랑스어)</string>
     <string name="translate_target_de">Deutsch (독일어)</string>
     <string name="translate_target_vi">Tiếng Việt (베트남어)</string>
+
+    <string name="btn_remove_ads">✨ 광고 없애기</string>
+    <string name="btn_ad_free_active">✓ 광고 제거 구독 중</string>
+    <string name="ad_free_dialog_title">광고 없이 쾌적하게</string>
+    <string name="ad_free_dialog_subtitle">배너 및 전면 광고를 모두 제거하고 더 빠르고 쾌적하게 문서를 스캔하세요.</string>
+    <string name="ad_free_active_badge">✓ 광고 제거 구독 이용 중</string>
+    <string name="ad_free_plan_monthly_title">월간 구독</string>
+    <string name="ad_free_plan_monthly_desc">매월 자동 갱신 · Google Play에서 언제든 해지</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / 월</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / 월</string>
+    <string name="ad_free_plan_yearly_title">연간 구독</string>
+    <string name="ad_free_badge_50_off">50% 할인</string>
+    <string name="ad_free_plan_yearly_desc">가장 인기 있는 플랜 · 월간 대비 50% 절약</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / 년</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / 년</string>
+    <string name="ad_free_dialog_note">결제는 Google Play 계정으로 진행되며, Play 스토어 구독 메뉴에서 언제든지 관리·해지할 수 있습니다.</string>
+    <string name="ad_free_restore_purchases">구매 복원</string>
+    <string name="billing_not_ready">Google Play 결제 정보를 불러오는 중입니다. Play 스토어 연결 상태를 확인한 뒤 잠시 후 다시 시도해 주세요.</string>
+    <string name="billing_already_subscribed">이미 광고 제거 구독을 이용 중입니다.</string>
+    <string name="billing_restore_success">광고 제거 구독이 복원되었습니다!</string>
+    <string name="billing_restore_none">현재 Google 계정에서 활성화된 광고 제거 구독을 찾지 못했습니다.</string>
+    <string name="billing_purchase_success">감사합니다! 모든 광고가 제거되었습니다.</string>
+    <string name="billing_launch_failed">Google Play 결제 화면을 열 수 없습니다. 다시 시도해 주세요.</string>
 </resources>

@@ -121,4 +121,27 @@
     <string name="translate_target_fr">Français (French)</string>
     <string name="translate_target_de">Deutsch (German)</string>
     <string name="translate_target_vi">Tiếng Việt (Vietnamese)</string>
+
+    <string name="btn_remove_ads">✨ Remove Ads</string>
+    <string name="btn_ad_free_active">✓ Ad-Free Active</string>
+    <string name="ad_free_dialog_title">Remove All Ads</string>
+    <string name="ad_free_dialog_subtitle">Remove all banner and full-screen ads for faster, distraction-free OCR scanning.</string>
+    <string name="ad_free_active_badge">✓ Ad-Free Subscription Active</string>
+    <string name="ad_free_plan_monthly_title">Monthly Plan</string>
+    <string name="ad_free_plan_monthly_desc">Auto-renews monthly · Cancel anytime in Google Play</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / mo</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / mo</string>
+    <string name="ad_free_plan_yearly_title">Yearly Plan</string>
+    <string name="ad_free_badge_50_off">50% OFF</string>
+    <string name="ad_free_plan_yearly_desc">Best value · Save 50% compared to monthly</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / yr</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / yr</string>
+    <string name="ad_free_dialog_note">Subscriptions are billed via Google Play and can be managed or canceled anytime in Play Store settings.</string>
+    <string name="ad_free_restore_purchases">Restore Purchases</string>
+    <string name="billing_not_ready">Google Play Billing is not ready yet. Please check your Play Store connection and try again shortly.</string>
+    <string name="billing_already_subscribed">You already have an active Ad-Free subscription.</string>
+    <string name="billing_restore_success">Ad-Free subscription restored!</string>
+    <string name="billing_restore_none">No active Ad-Free subscription found on this Google account.</string>
+    <string name="billing_purchase_success">Thank you! All ads have been removed.</string>
+    <string name="billing_launch_failed">Unable to start Google Play checkout. Please try again.</string>
 </resources>

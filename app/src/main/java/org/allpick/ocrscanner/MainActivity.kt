@@ -5,6 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,10 +30,8 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var topHeader: LinearLayout
     private lateinit var mainScrollView: ScrollView
     private lateinit var btnLanguage: Button
+    private lateinit var btnRemoveAds: MaterialButton
     private lateinit var chipGroupLanguages: ChipGroup
     private lateinit var btnAddLanguage: Button
     private lateinit var btnScanCamera: Button
@@ -87,11 +88,14 @@ class MainActivity : AppCompatActivity() {
     private var lastWasPdf: Boolean = false
     private var isProcessing: Boolean = false
 
-    // AdMob state
+    // AdMob & Billing state
     private var adView: AdView? = null
-    private var interstitialAd: InterstitialAd? = null
-    private var scanCountSinceInterstitial: Int = 0
-    private var lastInterstitialShownAt: Long = 0L
+    private var adsInitialized: Boolean = false
+    private val billingStateListener: (Boolean) -> Unit = { isAdFree ->
+        if (!isFinishing && !isDestroyed) {
+            applyAdFreeState(isAdFree)
+        }
+    }
 
     // 1. Google ML Kit Document Scanner launcher (auto perspective deskew, zero CAMERA permission!)
     private val documentScannerLauncher =
@@ -150,7 +154,9 @@ class MainActivity : AppCompatActivity() {
         updateLanguageButton()
         renderLanguageBar()
         bindActions()
-        initAds()
+        AdFreeBillingManager.init(this)
+        AdFreeBillingManager.addListener(billingStateListener)
+        applyAdFreeState(AdFreeBillingManager.isAdFree(this))
         AllpickCrossPromo.attach(this, findViewById(R.id.crossPromoContainer))
         handleIncomingShareIntent(intent)
     }
@@ -164,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         topHeader = findViewById(R.id.topHeader)
         mainScrollView = findViewById(R.id.mainScrollView)
         btnLanguage = findViewById(R.id.btnLanguage)
+        btnRemoveAds = findViewById(R.id.btnRemoveAds)
         chipGroupLanguages = findViewById(R.id.chipGroupLanguages)
         btnAddLanguage = findViewById(R.id.btnAddLanguage)
         btnScanCamera = findViewById(R.id.btnScanCamera)
@@ -299,18 +306,28 @@ class MainActivity : AppCompatActivity() {
     private fun bindActions() {
         btnLanguage.setOnClickListener { LocaleHelper.showLanguagePicker(this) }
 
+        btnRemoveAds.setOnClickListener { AdFreeDialog.show(this) }
+
         btnAddLanguage.setOnClickListener { showAddLanguageDialog() }
 
-        btnScanCamera.setOnClickListener { startDocumentScanner() }
+        btnScanCamera.setOnClickListener {
+            AdManager.showBeforeAction(this) {
+                startDocumentScanner()
+            }
+        }
 
         btnPickGallery.setOnClickListener {
-            galleryPickerLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
+            AdManager.showBeforeAction(this) {
+                galleryPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            }
         }
 
         btnPickPdf.setOnClickListener {
-            pdfPickerLauncher.launch(arrayOf("application/pdf"))
+            AdManager.showBeforeAction(this) {
+                pdfPickerLauncher.launch(arrayOf("application/pdf"))
+            }
         }
 
         switchMergeLines.setOnCheckedChangeListener { _, isChecked ->
@@ -357,6 +374,7 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.toast_saved_to_downloads, fileName),
                     Toast.LENGTH_LONG
                 ).show()
+                AdManager.showAfterAction(this)
             } catch (e: Exception) {
                 Toast.makeText(
                     this,
@@ -380,6 +398,7 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.toast_saved_to_downloads, fileName),
                     Toast.LENGTH_LONG
                 ).show()
+                AdManager.showAfterAction(this)
             } catch (e: Exception) {
                 Toast.makeText(
                     this,
@@ -517,7 +536,7 @@ class MainActivity : AppCompatActivity() {
                 sec
             )
             OcrHistoryStore.saveNew(this, selectedLang.shortLabel, sourceLabel, formatted)
-            maybeShowPoliteInterstitial()
+            AdManager.showAfterAction(this)
         }
         updateEntityChips(formatted)
     }
@@ -706,61 +725,62 @@ class MainActivity : AppCompatActivity() {
         progressContainer.visibility = View.GONE
     }
 
-    private fun initAds() {
-        try {
-            MobileAds.initialize(this) {}
-            val banner = AdView(this).apply {
-                adUnitId = BuildConfig.ADMOB_BANNER_ID
-                setAdSize(AdSize.BANNER)
-            }
+    private fun applyAdFreeState(adFree: Boolean) {
+        if (adFree) {
+            btnRemoveAds.text = getString(R.string.btn_ad_free_active)
+            btnRemoveAds.setTextColor(Color.parseColor("#A7F3D0"))
+            btnRemoveAds.strokeColor = ColorStateList.valueOf(Color.parseColor("#34D399"))
+            btnRemoveAds.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#065F46"))
+
+            AdManager.clearCachedAds()
+            adView?.destroy()
+            adView = null
             adContainer.removeAllViews()
-            adContainer.addView(banner)
-            banner.loadAd(AdRequest.Builder().build())
-            adView = banner
-            preloadInterstitial()
+            adContainer.visibility = View.GONE
+        } else {
+            btnRemoveAds.text = getString(R.string.btn_remove_ads)
+            btnRemoveAds.setTextColor(Color.parseColor("#FEF08A"))
+            btnRemoveAds.strokeColor = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+            btnRemoveAds.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#1E40AF"))
+
+            adContainer.visibility = View.VISIBLE
+            initAds()
+        }
+    }
+
+    private fun initAds() {
+        if (AdFreeBillingManager.isAdFree(this)) return
+        if ((Build.FINGERPRINT ?: "").contains("robolectric", ignoreCase = true)) return
+        try {
+            if (!adsInitialized) {
+                MobileAds.initialize(this) {}
+                adsInitialized = true
+            }
+            if (adView == null) {
+                val banner = AdView(this).apply {
+                    adUnitId = BuildConfig.ADMOB_BANNER_ID
+                    setAdSize(AdSize.BANNER)
+                }
+                adContainer.removeAllViews()
+                adContainer.addView(banner)
+                banner.loadAd(AdRequest.Builder().build())
+                adView = banner
+            }
+            AdManager.preloadInterstitial(this)
         } catch (_: Throwable) {
             // Safely ignored under Robolectric unit tests
-        }
-    }
-
-    private fun preloadInterstitial() {
-        try {
-            InterstitialAd.load(
-                this,
-                BuildConfig.ADMOB_INTERSTITIAL_ID,
-                AdRequest.Builder().build(),
-                object : InterstitialAdLoadCallback() {
-                    override fun onAdLoaded(ad: InterstitialAd) {
-                        interstitialAd = ad
-                    }
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        interstitialAd = null
-                    }
-                }
-            )
-        } catch (_: Throwable) {
-            interstitialAd = null
-        }
-    }
-
-    private fun maybeShowPoliteInterstitial() {
-        scanCountSinceInterstitial++
-        val now = System.currentTimeMillis()
-        if (scanCountSinceInterstitial >= 3 && now - lastInterstitialShownAt > 90_000L) {
-            interstitialAd?.let { ad ->
-                scanCountSinceInterstitial = 0
-                lastInterstitialShownAt = now
-                interstitialAd = null
-                ad.show(this)
-                preloadInterstitial()
-            }
         }
     }
 
     override fun onResume() {
         super.onResume()
         updateLanguageButton()
-        adView?.resume()
+        AdFreeBillingManager.refreshPurchases(this)
+        val isAdFree = AdFreeBillingManager.isAdFree(this)
+        applyAdFreeState(isAdFree)
+        if (!isAdFree) {
+            adView?.resume()
+        }
     }
 
     override fun onPause() {
@@ -769,7 +789,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        AdFreeBillingManager.removeListener(billingStateListener)
         adView?.destroy()
+        adView = null
         ocrEngine.close()
         scope.cancel()
         super.onDestroy()

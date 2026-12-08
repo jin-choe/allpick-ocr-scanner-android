@@ -121,4 +121,27 @@
     <string name="translate_target_fr">Français（法语）</string>
     <string name="translate_target_de">Deutsch（德语）</string>
     <string name="translate_target_vi">Tiếng Việt（越南语）</string>
+
+    <string name="btn_remove_ads">✨ 去除广告</string>
+    <string name="btn_ad_free_active">✓ 已开通去广告</string>
+    <string name="ad_free_dialog_title">移除全部广告</string>
+    <string name="ad_free_dialog_subtitle">移除所有横幅广告和插屏广告，享受更快速、无干扰的 OCR 扫描体验。</string>
+    <string name="ad_free_active_badge">✓ 去广告订阅生效中</string>
+    <string name="ad_free_plan_monthly_title">月度订阅</string>
+    <string name="ad_free_plan_monthly_desc">每月自动续订 · 随时可在 Google Play 取消</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / 月</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / 月</string>
+    <string name="ad_free_plan_yearly_title">年度订阅</string>
+    <string name="ad_free_badge_50_off">立省 50%</string>
+    <string name="ad_free_plan_yearly_desc">超值推荐 · 相比月付节省 50%</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / 年</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / 年</string>
+    <string name="ad_free_dialog_note">订阅将通过 Google Play 账户扣款，您可随时在 Play 商店设置中管理或取消。</string>
+    <string name="ad_free_restore_purchases">恢复购买</string>
+    <string name="billing_not_ready">Google Play 结算服务尚未就绪，请检查 Play 商店连接后稍后再试。</string>
+    <string name="billing_already_subscribed">您已拥有有效的去广告订阅。</string>
+    <string name="billing_restore_success">已恢复去广告订阅！</string>
+    <string name="billing_restore_none">当前 Google 账号未找到有效的去广告订阅。</string>
+    <string name="billing_purchase_success">感谢订阅！所有广告已移除。</string>
+    <string name="billing_launch_failed">无法打开 Google Play 结账页面，请重试。</string>
 </resources>
