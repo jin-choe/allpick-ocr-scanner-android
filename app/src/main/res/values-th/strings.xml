@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">สแกนเนอร์ OCR</string>
+    <string name="header_title">Allpick AI สแกนเนอร์ OCR</string>
+    <string name="header_subtitle">OCR หลายภาษาความเร็วสูงบนอุปกรณ์ · รูปภาพ เอกสาร และ PDF</string>
+    <string name="btn_history">ประวัติ</string>
+    <string name="cd_switch_language">เปลี่ยนภาษาของแอป</string>
+    <string name="dialog_app_language_title">ภาษาของแอป</string>
+
+    <string name="label_ocr_languages">ภาษา OCR (4 ภาษาเริ่มต้น · ดาวน์โหลดเพิ่มได้)</string>
+    <string name="btn_add_language">+ เพิ่ม</string>
+
+    <string name="btn_scan_camera">📷  สแกนเอกสารอัตโนมัติ (ปรับมุมให้ตรง)</string>
+    <string name="btn_pick_gallery">🖼️ เลือกรูปภาพ</string>
+    <string name="btn_pick_pdf">📄 แยกข้อความ PDF</string>
+    <string name="switch_enhance">เพิ่มความคมชัดของเอกสาร</string>
+    <string name="switch_merge_lines">รวมการขึ้นบรรทัดใหม่</string>
+
+    <string name="progress_extracting_default">กำลังแยกข้อความอย่างแม่นยำ...</string>
+
+    <string name="label_result_title">ข้อความที่แยกได้ (แก้ไขได้)</string>
+    <string name="meta_idle">พร้อมใช้งาน</string>
+    <string name="hint_extracted_text">สแกนเอกสาร เลือกรูปภาพ หรือเปิดไฟล์ PDF ด้านบนเพื่อดูข้อความที่แยกได้ที่นี่</string>
+    <string name="label_detected_entities">ลิงก์และข้อมูลติดต่อที่ตรวจพบ (แตะเพื่อเปิดหรือคัดลอก)</string>
+
+    <string name="btn_copy_all">📋 คัดลอกทั้งหมด</string>
+    <string name="btn_translate_offline">🌐 แปลแบบออฟไลน์</string>
+    <string name="btn_save_txt">บันทึก TXT</string>
+    <string name="btn_save_pdf">บันทึก PDF</string>
+    <string name="btn_share">แชร์</string>
+    <string name="footer_privacy">🔒 ประมวลผลบนอุปกรณ์ 100% · ไม่อัปโหลดขึ้นเซิร์ฟเวอร์  |  นโยบายความเป็นส่วนตัว</string>
+
+    <string name="action_close">ปิด</string>
+    <string name="action_cancel">ยกเลิก</string>
+    <string name="action_clear_all">ล้างทั้งหมด</string>
+
+    <string name="source_camera_scan">สแกนกล้อง (%1$d)</string>
+    <string name="source_gallery_pick">รูปภาพ (%1$d)</string>
+    <string name="source_reextract_lang">แยกใหม่ (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$d หน้า)</string>
+    <string name="source_shared_image">รูปภาพที่แชร์</string>
+
+    <string name="progress_downloading_lang_model">กำลังตรวจสอบและดาวน์โหลดโมเดล %1$s...</string>
+    <string name="toast_lang_ready">พร้อมรู้จำภาษา %1$s แล้ว!</string>
+    <string name="dialog_add_language_title">ดาวน์โหลดและเพิ่มภาษา OCR</string>
+
+    <string name="meta_char_count">%1$d ตัวอักษร</string>
+    <string name="toast_no_text_to_copy">ไม่มีข้อความให้คัดลอก</string>
+    <string name="clipboard_label_ocr">ข้อความ OCR</string>
+    <string name="toast_copied">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+    <string name="toast_no_text_to_save">ไม่มีข้อความให้บันทึก</string>
+    <string name="toast_saved_to_downloads">บันทึกไปยัง Downloads/AllpickOCR/%1$s แล้ว!</string>
+    <string name="toast_save_txt_failed">บันทึก TXT ไม่สำเร็จ: %1$s</string>
+    <string name="pdf_export_title">เอกสารที่แยกด้วย Allpick OCR (%1$s)</string>
+    <string name="toast_save_pdf_failed">บันทึก PDF ไม่สำเร็จ: %1$s</string>
+    <string name="toast_no_text_to_share">ไม่มีข้อความให้แชร์</string>
+    <string name="chooser_share_text">แชร์ข้อความที่แยกได้</string>
+    <string name="toast_scanner_unavailable">ไม่สามารถเริ่มสแกนเนอร์เอกสารได้ กรุณาใช้ \'เลือกรูปภาพ\' แทน</string>
+
+    <string name="progress_preparing_ocr">กำลังเตรียมการสแกนความแม่นยำสูง (%1$s)...</string>
+    <string name="progress_extracting_multi">กำลังแยกข้อความ %1$s (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">กำลังแยกข้อความ %1$s อย่างแม่นยำ...</string>
+    <string name="error_try_again">กรุณาลองใหม่อีกครั้ง</string>
+    <string name="toast_ocr_error">ข้อผิดพลาดในการแยกข้อความ: %1$s</string>
+    <string name="progress_converting_pdf">กำลังเรนเดอร์หน้า PDF ความละเอียดสูง...</string>
+    <string name="progress_extracting_pdf">กำลังแยก PDF ภาษา %1$s (หน้า %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">แยกข้อความ PDF ไม่สำเร็จ กรุณาตรวจสอบว่าไฟล์มีรหัสผ่านหรือไม่</string>
+
+    <string name="meta_no_text_found">ไม่พบข้อความ · %1$s วิ</string>
+    <string name="toast_no_text_detected">ไม่พบข้อความ กรุณาตรวจสอบภาษาที่เลือกหรือตัวเลือกเพิ่มความคมชัด</string>
+    <string name="meta_ocr_done">%1$s · %2$d ตัวอักษร · %3$s วิ</string>
+
+    <string name="clipboard_label_email">อีเมล</string>
+    <string name="toast_email_copied">คัดลอกอีเมลแล้ว: %1$s</string>
+    <string name="clipboard_label_phone">โทรศัพท์</string>
+    <string name="toast_phone_copied">คัดลอกหมายเลขโทรศัพท์แล้ว: %1$s</string>
+
+    <string name="toast_extract_first">กรุณาแยกข้อความจากรูปภาพหรือเอกสารก่อน</string>
+    <string name="dialog_translate_title">แปลภาษาแบบออฟไลน์ทันที (เลือกภาษาปลายทาง)</string>
+    <string name="progress_translating">กำลังเตรียมโมเดลออฟไลน์และแปลเป็น %1$s...</string>
+    <string name="meta_translate_done">แปลแล้ว → %1$s · %2$d ตัวอักษร</string>
+    <string name="toast_translate_done">แปลเป็น %1$s สำเร็จ!</string>
+    <string name="toast_translate_failed">การแปลล้มเหลว (ต้องใช้อินเทอร์เน็ตครั้งแรกเพื่อดาวน์โหลดชุดภาษา): %1$s</string>
+
+    <string name="toast_history_empty">ยังไม่มีประวัติการสแกนที่บันทึกไว้</string>
+    <string name="dialog_history_title">ประวัติการสแกนล่าสุด (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d ตัวอักษร</string>
+    <string name="toast_history_cleared">ล้างประวัติเรียบร้อยแล้ว</string>
+
+    <string name="ocr_page_header">=== [หน้า %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF หน้า %1$d] ===</string>
+    <string name="error_cannot_open_pdf">ไม่สามารถเปิดไฟล์ PDF ได้</string>
+    <string name="error_create_download_file">ไม่สามารถสร้างไฟล์ในโฟลเดอร์ดาวน์โหลดได้</string>
+    <string name="history_default_language">ไทย</string>
+    <string name="history_default_source">สแกน</string>
+
+    <string name="cross_promo_title">แอปฟรีอื่นๆ จาก Allpick</string>
+    <string name="cross_promo_subtitle">ดาวน์โหลดโดยตรงบน Google Play</string>
+    <string name="cross_promo_cta">ดูบน Google Play →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (ภาษาเกาหลีเริ่มต้น)</string>
+    <string name="ocr_lang_full_en">English · อักษรละตินเริ่มต้น</string>
+    <string name="ocr_lang_full_zh">中文 (ภาษาจีนตัวย่อและตัวเต็ม)</string>
+    <string name="ocr_lang_full_ja">日本語 (ภาษาญี่ปุ่น)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (ภาษาฮินดี · ดาวน์โหลดเทวนาครี)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt (ภาษาเวียดนาม)</string>
+    <string name="ocr_lang_full_es">Español (ภาษาสเปน)</string>
+    <string name="ocr_lang_full_fr">Français (ภาษาฝรั่งเศส)</string>
+    <string name="ocr_lang_full_de">Deutsch (ภาษาเยอรมัน)</string>
+    <string name="ocr_lang_full_it">Italiano (ภาษาอิตาลี)</string>
+    <string name="ocr_lang_full_pt">Português (ภาษาโปรตุเกส)</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (ภาษาอินโดนีเซีย)</string>
+    <string name="ocr_lang_full_tr">Türkçe (ภาษาตุรกี)</string>
+
+    <string name="translate_target_en">English (ภาษาอังกฤษ)</string>
+    <string name="translate_target_ko">한국어 (ภาษาเกาหลี)</string>
+    <string name="translate_target_zh">中文 (ภาษาจีน)</string>
+    <string name="translate_target_ja">日本語 (ภาษาญี่ปุ่น)</string>
+    <string name="translate_target_hi">हिन्दी (ภาษาฮินดี)</string>
+    <string name="translate_target_es">Español (ภาษาสเปน)</string>
+    <string name="translate_target_fr">Français (ภาษาฝรั่งเศส)</string>
+    <string name="translate_target_de">Deutsch (ภาษาเยอรมัน)</string>
+    <string name="translate_target_vi">Tiếng Việt (ภาษาเวียดนาม)</string>
+
+    <string name="btn_remove_ads">✨ ลบโฆษณา</string>
+    <string name="btn_ad_free_active">✓ ใช้งานแบบไม่มีโฆษณา</string>
+    <string name="ad_free_dialog_title">ลบโฆษณาทั้งหมด</string>
+    <string name="ad_free_dialog_subtitle">ลบโฆษณาแบนเนอร์และโฆษณาเต็มหน้าจอทั้งหมด เพื่อการสแกน OCR ที่รวดเร็วและไร้สิ่งรบกวน</string>
+    <string name="ad_free_active_badge">✓ สมาชิกแบบไม่มีโฆษณาใช้งานอยู่</string>
+    <string name="ad_free_plan_monthly_title">แพ็กเกจรายเดือน</string>
+    <string name="ad_free_plan_monthly_desc">ต่ออายุอัตโนมัติรายเดือน · ยกเลิกได้ทุกเมื่อใน Google Play</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / เดือน</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / เดือน</string>
+    <string name="ad_free_plan_yearly_title">แพ็กเกจรายปี</string>
+    <string name="ad_free_badge_50_off">ลด 50%</string>
+    <string name="ad_free_plan_yearly_desc">คุ้มค่าที่สุด · ประหยัด 50% เมื่อเทียบกับรายเดือน</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / ปี</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / ปี</string>
+    <string name="ad_free_dialog_note">การสมัครสมาชิกจะเรียกเก็บเงินผ่าน Google Play และสามารถจัดการหรือยกเลิกได้ทุกเมื่อในการตั้งค่า Play Store</string>
+    <string name="ad_free_restore_purchases">กู้คืนการซื้อ</string>
+    <string name="billing_not_ready">Google Play Billing ยังไม่พร้อมใช้งาน กรุณาตรวจสอบการเชื่อมต่อ Play Store แล้วลองใหม่อีกครั้ง</string>
+    <string name="billing_already_subscribed">คุณมีสมาชิกแบบไม่มีโฆษณาที่ใช้งานอยู่แล้ว</string>
+    <string name="billing_restore_success">กู้คืนสมาชิกแบบไม่มีโฆษณาเรียบร้อยแล้ว!</string>
+    <string name="billing_restore_none">ไม่พบสมาชิกแบบไม่มีโฆษณาที่ใช้งานอยู่ในบัญชี Google นี้</string>
+    <string name="billing_purchase_success">ขอบคุณ! ลบโฆษณาทั้งหมดเรียบร้อยแล้ว</string>
+    <string name="billing_launch_failed">ไม่สามารถเริ่มการชำระเงินของ Google Play ได้ กรุณาลองใหม่อีกครั้ง</string>
+</resources>

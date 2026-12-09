@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCR Сканер</string>
+    <string name="header_title">Allpick AI OCR Сканер</string>
+    <string name="header_subtitle">Быстрый локальный OCR · Фото, документы и PDF на разных языках</string>
+    <string name="btn_history">История</string>
+    <string name="cd_switch_language">Сменить язык приложения</string>
+    <string name="dialog_app_language_title">Язык приложения</string>
+
+    <string name="label_ocr_languages">Язык OCR (4 базовых · можно загрузить ещё)</string>
+    <string name="btn_add_language">+ Добавить</string>
+
+    <string name="btn_scan_camera">📷  Автосканирование документа (выравнивание)</string>
+    <string name="btn_pick_gallery">🖼️ Выбрать фото</string>
+    <string name="btn_pick_pdf">📄 Извлечь PDF</string>
+    <string name="switch_enhance">Повысить контрастность документа</string>
+    <string name="switch_merge_lines">Объединять переносы строк</string>
+
+    <string name="progress_extracting_default">Точное извлечение текста...</string>
+
+    <string name="label_result_title">Извлечённый текст (можно редактировать)</string>
+    <string name="meta_idle">Готово</string>
+    <string name="hint_extracted_text">Отсканируйте документ, выберите фото или откройте PDF выше, чтобы увидеть извлечённый текст здесь.</string>
+    <string name="label_detected_entities">Найденные ссылки и контакты (нажмите, чтобы открыть или скопировать)</string>
+
+    <string name="btn_copy_all">📋 Копировать всё</string>
+    <string name="btn_translate_offline">🌐 Офлайн-перевод</string>
+    <string name="btn_save_txt">Сохранить TXT</string>
+    <string name="btn_save_pdf">Сохранить PDF</string>
+    <string name="btn_share">Поделиться</string>
+    <string name="footer_privacy">🔒 100% обработка на устройстве · Без отправки на сервер  |  Политика конфиденциальности</string>
+
+    <string name="action_close">Закрыть</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_clear_all">Очистить всё</string>
+
+    <string name="source_camera_scan">Скан камерой (%1$d)</string>
+    <string name="source_gallery_pick">Фото (%1$d)</string>
+    <string name="source_reextract_lang">Повторное извлечение (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$d стр.)</string>
+    <string name="source_shared_image">Отправленное фото</string>
+
+    <string name="progress_downloading_lang_model">Проверка и загрузка модели (%1$s)...</string>
+    <string name="toast_lang_ready">Распознавание (%1$s) готово!</string>
+    <string name="dialog_add_language_title">Скачать и добавить язык OCR</string>
+
+    <string name="meta_char_count">%1$d симв.</string>
+    <string name="toast_no_text_to_copy">Нет текста для копирования.</string>
+    <string name="clipboard_label_ocr">Текст OCR</string>
+    <string name="toast_copied">Скопировано в буфер обмена.</string>
+    <string name="toast_no_text_to_save">Нет текста для сохранения.</string>
+    <string name="toast_saved_to_downloads">Сохранено в Downloads/AllpickOCR/%1$s!</string>
+    <string name="toast_save_txt_failed">Не удалось сохранить TXT: %1$s</string>
+    <string name="pdf_export_title">Документ Allpick OCR (%1$s)</string>
+    <string name="toast_save_pdf_failed">Не удалось сохранить PDF: %1$s</string>
+    <string name="toast_no_text_to_share">Нет текста для отправки.</string>
+    <string name="chooser_share_text">Поделиться извлечённым текстом</string>
+    <string name="toast_scanner_unavailable">Не удалось запустить сканер документов. Используйте \'Выбрать фото\'.</string>
+
+    <string name="progress_preparing_ocr">Подготовка точного сканирования (%1$s)...</string>
+    <string name="progress_extracting_multi">Извлечение %1$s (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">Точное извлечение текста (%1$s)...</string>
+    <string name="error_try_again">Пожалуйста, попробуйте ещё раз.</string>
+    <string name="toast_ocr_error">Ошибка извлечения текста: %1$s</string>
+    <string name="progress_converting_pdf">Рендеринг страниц PDF в высоком разрешении...</string>
+    <string name="progress_extracting_pdf">Извлечение PDF (%1$s, стр. %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">Не удалось извлечь PDF. Проверьте, не защищён ли файл паролем.</string>
+
+    <string name="meta_no_text_found">Текст не найден · %1$s с</string>
+    <string name="toast_no_text_detected">Текст не распознан. Проверьте выбранный язык или опцию контрастности.</string>
+    <string name="meta_ocr_done">%1$s · %2$d симв. · %3$s с</string>
+
+    <string name="clipboard_label_email">Эл. почта</string>
+    <string name="toast_email_copied">Эл. почта скопирована: %1$s</string>
+    <string name="clipboard_label_phone">Телефон</string>
+    <string name="toast_phone_copied">Телефон скопирован: %1$s</string>
+
+    <string name="toast_extract_first">Сначала извлеките текст из фото или документа.</string>
+    <string name="dialog_translate_title">Мгновенный офлайн-перевод (выберите язык)</string>
+    <string name="progress_translating">Подготовка офлайн-модели и перевод на %1$s...</string>
+    <string name="meta_translate_done">Переведено → %1$s · %2$d симв.</string>
+    <string name="toast_translate_done">Переведено на %1$s!</string>
+    <string name="toast_translate_failed">Ошибка перевода (для первой загрузки пакета нужен интернет): %1$s</string>
+
+    <string name="toast_history_empty">Сохранённой истории сканирования пока нет.</string>
+    <string name="dialog_history_title">Недавняя история (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d симв.</string>
+    <string name="toast_history_cleared">История очищена.</string>
+
+    <string name="ocr_page_header">=== [Страница %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF Стр. %1$d] ===</string>
+    <string name="error_cannot_open_pdf">Не удалось открыть файл PDF.</string>
+    <string name="error_create_download_file">Не удалось создать файл в папке Загрузки.</string>
+    <string name="history_default_language">Русский</string>
+    <string name="history_default_source">Скан</string>
+
+    <string name="cross_promo_title">Другие бесплатные приложения Allpick</string>
+    <string name="cross_promo_subtitle">Скачайте напрямую в Google Play</string>
+    <string name="cross_promo_cta">Открыть в Google Play →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (Корейский, базовый)</string>
+    <string name="ocr_lang_full_en">English · Латиница (базовый)</string>
+    <string name="ocr_lang_full_zh">中文 (Китайский упрощ. и трад.)</string>
+    <string name="ocr_lang_full_ja">日本語 (Японский)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (Хинди · загрузка деванагари)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt (Вьетнамский)</string>
+    <string name="ocr_lang_full_es">Español (Испанский)</string>
+    <string name="ocr_lang_full_fr">Français (Французский)</string>
+    <string name="ocr_lang_full_de">Deutsch (Немецкий)</string>
+    <string name="ocr_lang_full_it">Italiano (Итальянский)</string>
+    <string name="ocr_lang_full_pt">Português (Португальский)</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (Индонезийский)</string>
+    <string name="ocr_lang_full_tr">Türkçe (Турецкий)</string>
+
+    <string name="translate_target_en">English (Английский)</string>
+    <string name="translate_target_ko">한국어 (Корейский)</string>
+    <string name="translate_target_zh">中文 (Китайский)</string>
+    <string name="translate_target_ja">日本語 (Японский)</string>
+    <string name="translate_target_hi">हिन्दी (Хинди)</string>
+    <string name="translate_target_es">Español (Испанский)</string>
+    <string name="translate_target_fr">Français (Французский)</string>
+    <string name="translate_target_de">Deutsch (Немецкий)</string>
+    <string name="translate_target_vi">Tiếng Việt (Вьетнамский)</string>
+
+    <string name="btn_remove_ads">✨ Убрать рекламу</string>
+    <string name="btn_ad_free_active">✓ Без рекламы активно</string>
+    <string name="ad_free_dialog_title">Убрать всю рекламу</string>
+    <string name="ad_free_dialog_subtitle">Отключите баннеры и полноэкранную рекламу для быстрого и комфортного сканирования OCR.</string>
+    <string name="ad_free_active_badge">✓ Подписка без рекламы активна</string>
+    <string name="ad_free_plan_monthly_title">Месячный план</string>
+    <string name="ad_free_plan_monthly_desc">Автопродление каждый месяц · Отмена в любой момент в Google Play</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / мес.</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / мес.</string>
+    <string name="ad_free_plan_yearly_title">Годовой план</string>
+    <string name="ad_free_badge_50_off">СКИДКА 50%</string>
+    <string name="ad_free_plan_yearly_desc">Выгодный выбор · Экономия 50% по сравнению с месячным</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / год</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / год</string>
+    <string name="ad_free_dialog_note">Оплата списывается через Google Play. Подпиской можно управлять или отменить её в любое время в настройках Play Маркета.</string>
+    <string name="ad_free_restore_purchases">Восстановить покупки</string>
+    <string name="billing_not_ready">Оплата Google Play ещё не готова. Проверьте подключение к Play Маркету и повторите попытку чуть позже.</string>
+    <string name="billing_already_subscribed">У вас уже активна подписка без рекламы.</string>
+    <string name="billing_restore_success">Подписка без рекламы восстановлена!</string>
+    <string name="billing_restore_none">В этом аккаунте Google не найдено активной подписки без рекламы.</string>
+    <string name="billing_purchase_success">Спасибо! Вся реклама отключена.</string>
+    <string name="billing_launch_failed">Не удалось открыть оплату Google Play. Пожалуйста, попробуйте снова.</string>
+</resources>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scanner OCR</string>
+    <string name="header_title">Allpick AI Scanner OCR</string>
+    <string name="header_subtitle">OCR multilíngue rápido no dispositivo · Fotos, documentos e PDF</string>
+    <string name="btn_history">Histórico</string>
+    <string name="cd_switch_language">Alterar idioma do app</string>
+    <string name="dialog_app_language_title">Idioma do aplicativo</string>
+
+    <string name="label_ocr_languages">Idioma OCR (4 padrão · baixe mais)</string>
+    <string name="btn_add_language">+ Adicionar</string>
+
+    <string name="btn_scan_camera">📷  Digitalização automática (alinhar perspectiva)</string>
+    <string name="btn_pick_gallery">🖼️ Escolher fotos</string>
+    <string name="btn_pick_pdf">📄 Extrair PDF</string>
+    <string name="switch_enhance">Realçar contraste do documento</string>
+    <string name="switch_merge_lines">Unir quebras de linha</string>
+
+    <string name="progress_extracting_default">Extraindo texto com precisão...</string>
+
+    <string name="label_result_title">Texto extraído (editável)</string>
+    <string name="meta_idle">Pronto</string>
+    <string name="hint_extracted_text">Digitalize um documento, escolha fotos ou abra um PDF acima para ver o texto extraído aqui.</string>
+    <string name="label_detected_entities">Links e contatos detectados (toque para abrir ou copiar)</string>
+
+    <string name="btn_copy_all">📋 Copiar tudo</string>
+    <string name="btn_translate_offline">🌐 Traduzir offline</string>
+    <string name="btn_save_txt">Salvar TXT</string>
+    <string name="btn_save_pdf">Salvar PDF</string>
+    <string name="btn_share">Compartilhar</string>
+    <string name="footer_privacy">🔒 100% processado no dispositivo · Nunca enviado  |  Política de privacidade</string>
+
+    <string name="action_close">Fechar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_clear_all">Limpar tudo</string>
+
+    <string name="source_camera_scan">Digitalização (%1$d)</string>
+    <string name="source_gallery_pick">Fotos (%1$d)</string>
+    <string name="source_reextract_lang">Reextraído (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$d pág.)</string>
+    <string name="source_shared_image">Foto compartilhada</string>
+
+    <string name="progress_downloading_lang_model">Verificando e baixando modelo de %1$s...</string>
+    <string name="toast_lang_ready">Reconhecimento de %1$s pronto!</string>
+    <string name="dialog_add_language_title">Baixar e adicionar idioma OCR</string>
+
+    <string name="meta_char_count">%1$d caracteres</string>
+    <string name="toast_no_text_to_copy">Nenhum texto para copiar.</string>
+    <string name="clipboard_label_ocr">Texto OCR</string>
+    <string name="toast_copied">Copiado para a área de transferência.</string>
+    <string name="toast_no_text_to_save">Nenhum texto para salvar.</string>
+    <string name="toast_saved_to_downloads">Salvo em Downloads/AllpickOCR/%1$s!</string>
+    <string name="toast_save_txt_failed">Falha ao salvar TXT: %1$s</string>
+    <string name="pdf_export_title">Documento extraído Allpick OCR (%1$s)</string>
+    <string name="toast_save_pdf_failed">Falha ao salvar PDF: %1$s</string>
+    <string name="toast_no_text_to_share">Nenhum texto para compartilhar.</string>
+    <string name="chooser_share_text">Compartilhar texto extraído</string>
+    <string name="toast_scanner_unavailable">Não foi possível abrir o scanner de documentos. Use \'Escolher fotos\' em vez disso.</string>
+
+    <string name="progress_preparing_ocr">Preparando digitalização de alta precisão em %1$s...</string>
+    <string name="progress_extracting_multi">Extraindo %1$s (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">Extraindo texto em %1$s com precisão...</string>
+    <string name="error_try_again">Por favor, tente novamente.</string>
+    <string name="toast_ocr_error">Erro na extração de texto: %1$s</string>
+    <string name="progress_converting_pdf">Renderizando páginas do PDF em alta resolução...</string>
+    <string name="progress_extracting_pdf">Extraindo PDF em %1$s (pág. %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">Falha ao extrair PDF. Verifique se o PDF está protegido por senha.</string>
+
+    <string name="meta_no_text_found">Nenhum texto detectado · %1$s s</string>
+    <string name="toast_no_text_detected">Nenhum texto detectado. Verifique o idioma selecionado ou a opção de contraste.</string>
+    <string name="meta_ocr_done">%1$s · %2$d car. · %3$s s</string>
+
+    <string name="clipboard_label_email">E-mail</string>
+    <string name="toast_email_copied">E-mail copiado: %1$s</string>
+    <string name="clipboard_label_phone">Telefone</string>
+    <string name="toast_phone_copied">Telefone copiado: %1$s</string>
+
+    <string name="toast_extract_first">Primeiro extraia texto de uma foto ou documento.</string>
+    <string name="dialog_translate_title">Tradução offline instantânea (escolha o destino)</string>
+    <string name="progress_translating">Preparando modelo offline e traduzindo para %1$s...</string>
+    <string name="meta_translate_done">Traduzido → %1$s · %2$d car.</string>
+    <string name="toast_translate_done">Traduzido para %1$s!</string>
+    <string name="toast_translate_failed">Falha na tradução (internet necessária na primeira vez para baixar o pacote): %1$s</string>
+
+    <string name="toast_history_empty">Ainda não há histórico salvo.</string>
+    <string name="dialog_history_title">Histórico recente (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d car.</string>
+    <string name="toast_history_cleared">Histórico limpo.</string>
+
+    <string name="ocr_page_header">=== [Página %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF Página %1$d] ===</string>
+    <string name="error_cannot_open_pdf">Não foi possível abrir o arquivo PDF.</string>
+    <string name="error_create_download_file">Falha ao criar arquivo em Downloads.</string>
+    <string name="history_default_language">Português</string>
+    <string name="history_default_source">Digitalização</string>
+
+    <string name="cross_promo_title">Mais apps gratuitos da Allpick</string>
+    <string name="cross_promo_subtitle">Baixe diretamente no Google Play</string>
+    <string name="cross_promo_cta">Ver no Google Play →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (Coreano padrão)</string>
+    <string name="ocr_lang_full_en">English · Latino padrão</string>
+    <string name="ocr_lang_full_zh">中文 (Chinês simplificado e tradicional)</string>
+    <string name="ocr_lang_full_ja">日本語 (Japonês)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (Hindi · download devanagari)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt (Vietnamita)</string>
+    <string name="ocr_lang_full_es">Español (Espanhol)</string>
+    <string name="ocr_lang_full_fr">Français (Francês)</string>
+    <string name="ocr_lang_full_de">Deutsch (Alemão)</string>
+    <string name="ocr_lang_full_it">Italiano</string>
+    <string name="ocr_lang_full_pt">Português</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (Indonésio)</string>
+    <string name="ocr_lang_full_tr">Türkçe (Turco)</string>
+
+    <string name="translate_target_en">English (Inglês)</string>
+    <string name="translate_target_ko">한국어 (Coreano)</string>
+    <string name="translate_target_zh">中文 (Chinês)</string>
+    <string name="translate_target_ja">日本語 (Japonês)</string>
+    <string name="translate_target_hi">हिन्दी (Hindi)</string>
+    <string name="translate_target_es">Español (Espanhol)</string>
+    <string name="translate_target_fr">Français (Francês)</string>
+    <string name="translate_target_de">Deutsch (Alemão)</string>
+    <string name="translate_target_vi">Tiếng Việt (Vietnamita)</string>
+
+    <string name="btn_remove_ads">✨ Remover anúncios</string>
+    <string name="btn_ad_free_active">✓ Sem anúncios ativo</string>
+    <string name="ad_free_dialog_title">Remover todos os anúncios</string>
+    <string name="ad_free_dialog_subtitle">Remova todos os banners e anúncios em tela cheia para uma digitalização OCR mais rápida e sem distrações.</string>
+    <string name="ad_free_active_badge">✓ Assinatura sem anúncios ativa</string>
+    <string name="ad_free_plan_monthly_title">Plano mensal</string>
+    <string name="ad_free_plan_monthly_desc">Renovação mensal automática · Cancele quando quiser no Google Play</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / mês</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / mês</string>
+    <string name="ad_free_plan_yearly_title">Plano anual</string>
+    <string name="ad_free_badge_50_off">50% OFF</string>
+    <string name="ad_free_plan_yearly_desc">Melhor custo-benefício · Economize 50% em relação ao mensal</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / ano</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / ano</string>
+    <string name="ad_free_dialog_note">As assinaturas são cobradas pelo Google Play e podem ser gerenciadas ou canceladas a qualquer momento nas configurações da Play Store.</string>
+    <string name="ad_free_restore_purchases">Restaurar compras</string>
+    <string name="billing_not_ready">O Google Play Billing ainda não está pronto. Verifique sua conexão com a Play Store e tente novamente em breve.</string>
+    <string name="billing_already_subscribed">Você já possui uma assinatura sem anúncios ativa.</string>
+    <string name="billing_restore_success">Assinatura sem anúncios restaurada!</string>
+    <string name="billing_restore_none">Nenhuma assinatura sem anúncios ativa foi encontrada nesta conta Google.</string>
+    <string name="billing_purchase_success">Obrigado! Todos os anúncios foram removidos.</string>
+    <string name="billing_launch_failed">Não foi possível iniciar o pagamento no Google Play. Tente novamente.</string>
+</resources>

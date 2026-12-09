@@ -66,14 +66,27 @@ class MainActivityRuntimeTest {
     }
 
     @Test
-    fun allFiveUiLocales_loadCleanlyAndLaunchMainActivity() {
+    fun allTenUiLocales_loadCleanlyAndLaunchMainActivity() {
         val expectedByLocale = listOf(
             Triple("en", "OCR Scanner", "🌐 EN"),
             Triple("ko", "OCR 스캐너", "🌐 KO"),
             Triple("zh", "OCR 扫描仪", "🌐 中文"),
             Triple("ja", "OCR スキャナー", "🌐 日本語"),
-            Triple("hi", "OCR स्कैनर", "🌐 हिन्दी")
+            Triple("hi", "OCR स्कैनर", "🌐 हिन्दी"),
+            Triple("ru", "OCR Сканер", "🌐 RU"),
+            Triple("es", "Escáner OCR", "🌐 ES"),
+            Triple("pt", "Scanner OCR", "🌐 PT"),
+            Triple("vi", "Máy quét OCR", "🌐 VI"),
+            Triple("th", "สแกนเนอร์ OCR", "🌐 ไทย")
         )
+
+        assertEquals(10, LocaleHelper.SUPPORTED_LANGUAGES.size)
+        for ((tag, _, _) in expectedByLocale) {
+            assertEquals(tag, LocaleHelper.normalizeTag(tag))
+            assertEquals(tag, LocaleHelper.normalizeTag("${tag.uppercase()}-XX"))
+        }
+        assertEquals("en", LocaleHelper.normalizeTag("fr-FR"))
+        assertEquals("en", LocaleHelper.normalizeTag(null))
 
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
         try {

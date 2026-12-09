@@ -15,9 +15,9 @@ data class AppLanguageOption(
 )
 
 /**
- * Manages live in-app UI language switching across 5 supported languages
- * (English default, Korean, Simplified Chinese, Japanese, Hindi) using
- * AndroidX AppCompat per-app locales.
+ * Manages live in-app UI language switching across 10 supported languages
+ * (English default, Korean, Simplified Chinese, Japanese, Hindi, Russian,
+ * Spanish, Portuguese, Vietnamese, Thai) using AndroidX AppCompat per-app locales.
  */
 object LocaleHelper {
 
@@ -26,7 +26,12 @@ object LocaleHelper {
         AppLanguageOption(tag = "ko", shortLabel = "KO", nativeLabel = "한국어"),
         AppLanguageOption(tag = "zh", shortLabel = "中文", nativeLabel = "中文 (简体)"),
         AppLanguageOption(tag = "ja", shortLabel = "日本語", nativeLabel = "日本語"),
-        AppLanguageOption(tag = "hi", shortLabel = "हिन्दी", nativeLabel = "हिन्दी")
+        AppLanguageOption(tag = "hi", shortLabel = "हिन्दी", nativeLabel = "हिन्दी"),
+        AppLanguageOption(tag = "ru", shortLabel = "RU", nativeLabel = "Русский"),
+        AppLanguageOption(tag = "es", shortLabel = "ES", nativeLabel = "Español"),
+        AppLanguageOption(tag = "pt", shortLabel = "PT", nativeLabel = "Português"),
+        AppLanguageOption(tag = "vi", shortLabel = "VI", nativeLabel = "Tiếng Việt"),
+        AppLanguageOption(tag = "th", shortLabel = "ไทย", nativeLabel = "ไทย")
     )
 
     fun normalizeTag(rawTag: String?): String {
@@ -37,6 +42,11 @@ object LocaleHelper {
             lower.startsWith("zh") -> "zh"
             lower.startsWith("ja") -> "ja"
             lower.startsWith("hi") -> "hi"
+            lower.startsWith("ru") -> "ru"
+            lower.startsWith("es") -> "es"
+            lower.startsWith("pt") -> "pt"
+            lower.startsWith("vi") -> "vi"
+            lower.startsWith("th") -> "th"
             else -> "en"
         }
     }

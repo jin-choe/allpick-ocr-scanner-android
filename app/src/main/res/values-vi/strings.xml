@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Máy quét OCR</string>
+    <string name="header_title">Allpick AI Máy quét OCR</string>
+    <string name="header_subtitle">OCR đa ngôn ngữ siêu nhanh trên thiết bị · Ảnh, tài liệu &amp; PDF</string>
+    <string name="btn_history">Lịch sử</string>
+    <string name="cd_switch_language">Đổi ngôn ngữ ứng dụng</string>
+    <string name="dialog_app_language_title">Ngôn ngữ ứng dụng</string>
+
+    <string name="label_ocr_languages">Ngôn ngữ OCR (4 mặc định · tải thêm)</string>
+    <string name="btn_add_language">+ Thêm</string>
+
+    <string name="btn_scan_camera">📷  Tự động quét tài liệu (căn chỉnh góc)</string>
+    <string name="btn_pick_gallery">🖼️ Chọn ảnh</string>
+    <string name="btn_pick_pdf">📄 Trích xuất PDF</string>
+    <string name="switch_enhance">Tăng độ tương phản tài liệu</string>
+    <string name="switch_merge_lines">Gộp ngắt dòng thành đoạn</string>
+
+    <string name="progress_extracting_default">Đang trích xuất văn bản chính xác...</string>
+
+    <string name="label_result_title">Văn bản đã trích xuất (có thể chỉnh sửa)</string>
+    <string name="meta_idle">Sẵn sàng</string>
+    <string name="hint_extracted_text">Quét tài liệu, chọn ảnh hoặc mở tệp PDF ở trên để xem văn bản trích xuất tại đây.</string>
+    <string name="label_detected_entities">Liên kết &amp; liên hệ phát hiện được (chạm để mở hoặc sao chép)</string>
+
+    <string name="btn_copy_all">📋 Sao chép hết</string>
+    <string name="btn_translate_offline">🌐 Dịch ngoại tuyến</string>
+    <string name="btn_save_txt">Lưu TXT</string>
+    <string name="btn_save_pdf">Lưu PDF</string>
+    <string name="btn_share">Chia sẻ</string>
+    <string name="footer_privacy">🔒 Xử lý 100% trên thiết bị · Không tải lên máy chủ  |  Chính sách bảo mật</string>
+
+    <string name="action_close">Đóng</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_clear_all">Xóa tất cả</string>
+
+    <string name="source_camera_scan">Quét camera (%1$d)</string>
+    <string name="source_gallery_pick">Ảnh (%1$d)</string>
+    <string name="source_reextract_lang">Trích xuất lại (%1$s)</string>
+    <string name="source_pdf_doc">PDF (%1$d trang)</string>
+    <string name="source_shared_image">Ảnh được chia sẻ</string>
+
+    <string name="progress_downloading_lang_model">Đang kiểm tra &amp; tải mô hình %1$s...</string>
+    <string name="toast_lang_ready">Nhận dạng %1$s đã sẵn sàng!</string>
+    <string name="dialog_add_language_title">Tải &amp; thêm ngôn ngữ OCR</string>
+
+    <string name="meta_char_count">%1$d ký tự</string>
+    <string name="toast_no_text_to_copy">Không có văn bản để sao chép.</string>
+    <string name="clipboard_label_ocr">Văn bản OCR</string>
+    <string name="toast_copied">Đã sao chép vào bộ nhớ tạm.</string>
+    <string name="toast_no_text_to_save">Không có văn bản để lưu.</string>
+    <string name="toast_saved_to_downloads">Đã lưu vào Downloads/AllpickOCR/%1$s!</string>
+    <string name="toast_save_txt_failed">Lưu TXT thất bại: %1$s</string>
+    <string name="pdf_export_title">Tài liệu trích xuất Allpick OCR (%1$s)</string>
+    <string name="toast_save_pdf_failed">Lưu PDF thất bại: %1$s</string>
+    <string name="toast_no_text_to_share">Không có văn bản để chia sẻ.</string>
+    <string name="chooser_share_text">Chia sẻ văn bản đã trích xuất</string>
+    <string name="toast_scanner_unavailable">Không thể mở trình quét tài liệu. Vui lòng dùng \'Chọn ảnh\'.</string>
+
+    <string name="progress_preparing_ocr">Đang chuẩn bị quét độ chính xác cao (%1$s)...</string>
+    <string name="progress_extracting_multi">Đang trích xuất %1$s (%2$d / %3$d)...</string>
+    <string name="progress_extracting_single">Đang trích xuất chính xác văn bản %1$s...</string>
+    <string name="error_try_again">Vui lòng thử lại.</string>
+    <string name="toast_ocr_error">Lỗi trích xuất văn bản: %1$s</string>
+    <string name="progress_converting_pdf">Đang kết xuất trang PDF độ phân giải cao...</string>
+    <string name="progress_extracting_pdf">Đang trích xuất PDF bằng %1$s (trang %2$d / %3$d)...</string>
+    <string name="toast_pdf_error">Trích xuất PDF thất bại. Vui lòng kiểm tra xem PDF có mật khẩu hay không.</string>
+
+    <string name="meta_no_text_found">Không phát hiện văn bản · %1$s giây</string>
+    <string name="toast_no_text_detected">Không phát hiện văn bản. Hãy kiểm tra ngôn ngữ đã chọn hoặc tùy chọn tương phản.</string>
+    <string name="meta_ocr_done">%1$s · %2$d ký tự · %3$s giây</string>
+
+    <string name="clipboard_label_email">Email</string>
+    <string name="toast_email_copied">Đã sao chép email: %1$s</string>
+    <string name="clipboard_label_phone">Điện thoại</string>
+    <string name="toast_phone_copied">Đã sao chép số điện thoại: %1$s</string>
+
+    <string name="toast_extract_first">Vui lòng trích xuất văn bản từ ảnh hoặc tài liệu trước.</string>
+    <string name="dialog_translate_title">Dịch ngoại tuyến tức thì (Chọn ngôn ngữ đích)</string>
+    <string name="progress_translating">Đang chuẩn bị mô hình ngoại tuyến &amp; dịch sang %1$s...</string>
+    <string name="meta_translate_done">Đã dịch → %1$s · %2$d ký tự</string>
+    <string name="toast_translate_done">Đã dịch sang %1$s!</string>
+    <string name="toast_translate_failed">Dịch thất bại (cần internet lần đầu để tải gói ngôn ngữ): %1$s</string>
+
+    <string name="toast_history_empty">Chưa có lịch sử quét nào được lưu.</string>
+    <string name="dialog_history_title">Lịch sử quét gần đây (%1$d)</string>
+    <string name="meta_history_picked">%1$s · %2$s · %3$d ký tự</string>
+    <string name="toast_history_cleared">Đã xóa lịch sử.</string>
+
+    <string name="ocr_page_header">=== [Trang %1$d] ===</string>
+    <string name="ocr_pdf_page_header">=== [PDF Trang %1$d] ===</string>
+    <string name="error_cannot_open_pdf">Không thể mở tệp PDF.</string>
+    <string name="error_create_download_file">Không thể tạo tệp trong thư mục Tải xuống.</string>
+    <string name="history_default_language">Tiếng Việt</string>
+    <string name="history_default_source">Quét</string>
+
+    <string name="cross_promo_title">Ứng dụng miễn phí khác của Allpick</string>
+    <string name="cross_promo_subtitle">Tải trực tiếp trên Google Play</string>
+    <string name="cross_promo_cta">Tải trên Google Play →</string>
+
+    <string name="ocr_lang_full_ko">한국어 + English (Tiếng Hàn mặc định)</string>
+    <string name="ocr_lang_full_en">English · Chữ Latin mặc định</string>
+    <string name="ocr_lang_full_zh">中文 (Tiếng Trung giản thể &amp; phồn thể)</string>
+    <string name="ocr_lang_full_ja">日本語 (Tiếng Nhật)</string>
+    <string name="ocr_lang_full_hi">हिन्दी (Tiếng Hindi · tải Devanagari)</string>
+    <string name="ocr_lang_full_vi">Tiếng Việt</string>
+    <string name="ocr_lang_full_es">Español (Tiếng Tây Ban Nha)</string>
+    <string name="ocr_lang_full_fr">Français (Tiếng Pháp)</string>
+    <string name="ocr_lang_full_de">Deutsch (Tiếng Đức)</string>
+    <string name="ocr_lang_full_it">Italiano (Tiếng Ý)</string>
+    <string name="ocr_lang_full_pt">Português (Tiếng Bồ Đào Nha)</string>
+    <string name="ocr_lang_full_id">Bahasa Indonesia (Tiếng Indonesia)</string>
+    <string name="ocr_lang_full_tr">Türkçe (Tiếng Thổ Nhĩ Kỳ)</string>
+
+    <string name="translate_target_en">English (Tiếng Anh)</string>
+    <string name="translate_target_ko">한국어 (Tiếng Hàn)</string>
+    <string name="translate_target_zh">中文 (Tiếng Trung)</string>
+    <string name="translate_target_ja">日本語 (Tiếng Nhật)</string>
+    <string name="translate_target_hi">हिन्दी (Tiếng Hindi)</string>
+    <string name="translate_target_es">Español (Tiếng Tây Ban Nha)</string>
+    <string name="translate_target_fr">Français (Tiếng Pháp)</string>
+    <string name="translate_target_de">Deutsch (Tiếng Đức)</string>
+    <string name="translate_target_vi">Tiếng Việt</string>
+
+    <string name="btn_remove_ads">✨ Xóa quảng cáo</string>
+    <string name="btn_ad_free_active">✓ Đang bật Không quảng cáo</string>
+    <string name="ad_free_dialog_title">Xóa toàn bộ quảng cáo</string>
+    <string name="ad_free_dialog_subtitle">Loại bỏ mọi quảng cáo biểu ngữ và toàn màn hình để quét OCR nhanh hơn, không bị gián đoạn.</string>
+    <string name="ad_free_active_badge">✓ Gói Không quảng cáo đang hoạt động</string>
+    <string name="ad_free_plan_monthly_title">Gói hàng tháng</string>
+    <string name="ad_free_plan_monthly_desc">Tự động gia hạn hàng tháng · Hủy bất cứ lúc nào trên Google Play</string>
+    <string name="ad_free_price_monthly_fallback">₩5,000 / tháng</string>
+    <string name="ad_free_price_monthly_dynamic">%1$s / tháng</string>
+    <string name="ad_free_plan_yearly_title">Gói hàng năm</string>
+    <string name="ad_free_badge_50_off">GIẢM 50%</string>
+    <string name="ad_free_plan_yearly_desc">Tiết kiệm nhất · Tiết kiệm 50% so với gói tháng</string>
+    <string name="ad_free_price_yearly_fallback">₩30,000 / năm</string>
+    <string name="ad_free_price_yearly_dynamic">%1$s / năm</string>
+    <string name="ad_free_dialog_note">Gói đăng ký được thanh toán qua Google Play và có thể quản lý hoặc hủy bất cứ lúc nào trong cài đặt Play Store.</string>
+    <string name="ad_free_restore_purchases">Khôi phục giao dịch mua</string>
+    <string name="billing_not_ready">Google Play Billing chưa sẵn sàng. Vui lòng kiểm tra kết nối Play Store và thử lại sau ít phút.</string>
+    <string name="billing_already_subscribed">Bạn đã có gói Không quảng cáo đang hoạt động.</string>
+    <string name="billing_restore_success">Đã khôi phục gói Không quảng cáo!</string>
+    <string name="billing_restore_none">Không tìm thấy gói Không quảng cáo đang hoạt động trên tài khoản Google này.</string>
+    <string name="billing_purchase_success">Cảm ơn bạn! Toàn bộ quảng cáo đã được xóa.</string>
+    <string name="billing_launch_failed">Không thể mở thanh toán Google Play. Vui lòng thử lại.</string>
+</resources>
