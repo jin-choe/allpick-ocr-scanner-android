@@ -160,28 +160,32 @@ object AdManager {
      * Post-Use interstitial:
      * - Respects Ad-Free status and POST_USE_COOLDOWN_MS (45s).
      * - Shows immediately if cached and preloads the next ad.
+     * - Always invokes onFinished once completed or skipped.
      */
-    fun showAfterAction(activity: Activity) {
+    fun showAfterAction(activity: Activity, onFinished: () -> Unit = {}) {
         if (isRobolectric() ||
             AdFreeBillingManager.isAdFree(activity) ||
             activity.isFinishing ||
             activity.isDestroyed
         ) {
+            onFinished()
             return
         }
 
         val now = SystemClock.elapsedRealtime()
         if (lastShownElapsedMs != 0L && now - lastShownElapsedMs < POST_USE_COOLDOWN_MS) {
             preloadInterstitial(activity)
+            onFinished()
             return
         }
 
         val readyAd = interstitialAd
         if (readyAd != null) {
             interstitialAd = null
-            showInterstitialNow(activity, readyAd, onDone = null)
+            showInterstitialNow(activity, readyAd, onDone = onFinished)
         } else {
             preloadInterstitial(activity)
+            onFinished()
         }
     }
 

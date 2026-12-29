@@ -144,4 +144,10 @@
     <string name="billing_restore_none">このGoogleアカウントで有効な広告非表示サブスクリプションが見つかりませんでした。</string>
     <string name="billing_purchase_success">ありがとうございます！すべての広告が非表示になりました。</string>
     <string name="billing_launch_failed">Google Play決済画面を開けませんでした。もう一度お試しください。</string>
+
+    <!-- In-App Feedback & Bug Report -->
+    <string name="btn_bug_report">不具合報告・お問い合わせ</string>
+    <string name="bug_report_email_subject">不具合報告・ご意見</string>
+    <string name="bug_report_email_body_hint">発生した問題やご意見をご記入ください:</string>
+    <string name="bug_report_no_email_app">メールアプリが見つかりません。アドレスをコピーしました: %1$s</string>
 </resources>

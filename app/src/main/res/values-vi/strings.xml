@@ -144,4 +144,10 @@
     <string name="billing_restore_none">Không tìm thấy gói Không quảng cáo đang hoạt động trên tài khoản Google này.</string>
     <string name="billing_purchase_success">Cảm ơn bạn! Toàn bộ quảng cáo đã được xóa.</string>
     <string name="billing_launch_failed">Không thể mở thanh toán Google Play. Vui lòng thử lại.</string>
+
+    <!-- In-App Feedback & Bug Report -->
+    <string name="btn_bug_report">Báo lỗi / Góp ý</string>
+    <string name="bug_report_email_subject">Báo lỗi / Góp ý</string>
+    <string name="bug_report_email_body_hint">Vui lòng mô tả sự cố hoặc góp ý bên dưới:</string>
+    <string name="bug_report_no_email_app">Không tìm thấy ứng dụng email. Đã sao chép email: %1$s</string>
 </resources>

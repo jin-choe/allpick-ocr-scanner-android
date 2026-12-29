@@ -423,6 +423,10 @@ class MainActivity : AppCompatActivity() {
 
         btnHistory.setOnClickListener { showHistoryDialog() }
 
+        findViewById<TextView>(R.id.tvBugReportLink).setOnClickListener {
+            AppFeedbackHelper.openBugReportEmail(this)
+        }
+
         tvPrivacyLink.setOnClickListener {
             val url = "https://allpick.org/allpick-ocr-scanner-privacy-policy/"
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -536,7 +540,9 @@ class MainActivity : AppCompatActivity() {
                 sec
             )
             OcrHistoryStore.saveNew(this, selectedLang.shortLabel, sourceLabel, formatted)
-            AdManager.showAfterAction(this)
+            AdManager.showAfterAction(this) {
+                AppFeedbackHelper.recordSuccessAndMaybePrompt(this)
+            }
         }
         updateEntityChips(formatted)
     }

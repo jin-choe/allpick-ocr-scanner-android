@@ -116,6 +116,11 @@ class MainActivityRuntimeTest {
                 assertTrue(activity.getString(R.string.ad_free_price_monthly_dynamic, "₩5,000").isNotBlank())
                 assertTrue(activity.getString(R.string.ad_free_price_yearly_dynamic, "₩30,000").isNotBlank())
                 assertTrue(activity.getString(R.string.billing_not_ready).isNotBlank())
+                assertTrue(activity.getString(R.string.btn_bug_report).isNotBlank())
+                assertTrue(
+                    activity.getString(R.string.bug_report_no_email_app, AppFeedbackHelper.SUPPORT_EMAIL)
+                        .contains(AppFeedbackHelper.SUPPORT_EMAIL)
+                )
             }
         } finally {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
@@ -277,6 +282,32 @@ class MainActivityRuntimeTest {
             assertEquals(1, proceededCount)
         } finally {
             AdFreeBillingManager.setAdFree(ctx, false)
+        }
+    }
+
+    @Test
+    fun appFeedbackHelper_enforcesReviewCooldownAndBuildsDiagnosticMailIntent() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        try {
+            AppFeedbackHelper.resetForTest(activity)
+            val tvBug = activity.findViewById<TextView>(R.id.tvBugReportLink)
+            assertNotNull(tvBug)
+            assertEquals(View.VISIBLE, tvBug.visibility)
+
+            val t0 = 1_700_000_000_000L
+            assertFalse(AppFeedbackHelper.recordSuccessAndMaybePrompt(activity, t0))
+            assertTrue(AppFeedbackHelper.recordSuccessAndMaybePrompt(activity, t0 + 1_000L))
+            assertFalse(AppFeedbackHelper.recordSuccessAndMaybePrompt(activity, t0 + 10L * 24L * 60L * 60L * 1000L))
+            assertTrue(AppFeedbackHelper.recordSuccessAndMaybePrompt(activity, t0 + AppFeedbackHelper.REVIEW_COOLDOWN_MS + 5_000L))
+
+            val intent = AppFeedbackHelper.buildBugReportIntent(activity)
+            assertEquals(android.content.Intent.ACTION_SENDTO, intent.action)
+            assertEquals("mailto:", intent.dataString)
+            assertEquals(AppFeedbackHelper.SUPPORT_EMAIL, intent.getStringArrayExtra(android.content.Intent.EXTRA_EMAIL)?.first())
+            assertTrue(intent.getStringExtra(android.content.Intent.EXTRA_SUBJECT).orEmpty().contains(BuildConfig.VERSION_NAME))
+            assertTrue(intent.getStringExtra(android.content.Intent.EXTRA_TEXT).orEmpty().contains(activity.packageName))
+        } finally {
+            AppFeedbackHelper.resetForTest(activity)
         }
     }
 }

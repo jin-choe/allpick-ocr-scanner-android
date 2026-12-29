@@ -144,4 +144,10 @@
     <string name="billing_restore_none">ไม่พบสมาชิกแบบไม่มีโฆษณาที่ใช้งานอยู่ในบัญชี Google นี้</string>
     <string name="billing_purchase_success">ขอบคุณ! ลบโฆษณาทั้งหมดเรียบร้อยแล้ว</string>
     <string name="billing_launch_failed">ไม่สามารถเริ่มการชำระเงินของ Google Play ได้ กรุณาลองใหม่อีกครั้ง</string>
+
+    <!-- In-App Feedback & Bug Report -->
+    <string name="btn_bug_report">แจ้งปัญหา / ข้อเสนอแนะ</string>
+    <string name="bug_report_email_subject">แจ้งปัญหา / ข้อเสนอแนะ</string>
+    <string name="bug_report_email_body_hint">กรุณาอธิบายปัญหาหรือข้อเสนอแนะด้านล่าง:</string>
+    <string name="bug_report_no_email_app">ไม่พบแอปอีเมล คัดลอกอีเมลติดต่อแล้ว: %1$s</string>
 </resources>

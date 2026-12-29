@@ -144,4 +144,10 @@
     <string name="billing_restore_none">Nenhuma assinatura sem anúncios ativa foi encontrada nesta conta Google.</string>
     <string name="billing_purchase_success">Obrigado! Todos os anúncios foram removidos.</string>
     <string name="billing_launch_failed">Não foi possível iniciar o pagamento no Google Play. Tente novamente.</string>
+
+    <!-- In-App Feedback & Bug Report -->
+    <string name="btn_bug_report">Relatar erro / Feedback</string>
+    <string name="bug_report_email_subject">Relato de erro / Feedback</string>
+    <string name="bug_report_email_body_hint">Descreva o problema ou sugestão abaixo:</string>
+    <string name="bug_report_no_email_app">Nenhum app de e-mail encontrado. E-mail copiado: %1$s</string>
 </resources>

@@ -463,12 +463,28 @@
                 android:orientation="vertical"
                 android:visibility="gone" />
 
+            <!-- One-Tap Bug Report / Feedback Footer -->
+            <TextView
+                android:id="@+id/tvBugReportLink"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:padding="6dp"
+                android:text="@string/btn_bug_report"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
             <!-- Privacy Notice Footer -->
             <TextView
                 android:id="@+id/tvPrivacyLink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="2dp"
                 android:layout_marginBottom="6dp"
                 android:gravity="center"
                 android:padding="6dp"
