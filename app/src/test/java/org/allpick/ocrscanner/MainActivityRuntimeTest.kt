@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.graphics.Insets
@@ -12,6 +14,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.Purchase
 import com.google.android.material.chip.ChipGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -116,6 +120,9 @@ class MainActivityRuntimeTest {
                 assertTrue(activity.getString(R.string.ad_free_price_monthly_dynamic, "₩5,000").isNotBlank())
                 assertTrue(activity.getString(R.string.ad_free_price_yearly_dynamic, "₩30,000").isNotBlank())
                 assertTrue(activity.getString(R.string.billing_not_ready).isNotBlank())
+                assertTrue(activity.getString(R.string.billing_purchase_pending).isNotBlank())
+                assertTrue(activity.getString(R.string.billing_purchase_failed).isNotBlank())
+                assertTrue(activity.getString(R.string.btn_manage_subscription).isNotBlank())
                 assertTrue(activity.getString(R.string.btn_bug_report).isNotBlank())
                 assertTrue(
                     activity.getString(R.string.bug_report_no_email_app, AppFeedbackHelper.SUPPORT_EMAIL)
@@ -308,6 +315,235 @@ class MainActivityRuntimeTest {
             assertTrue(intent.getStringExtra(android.content.Intent.EXTRA_TEXT).orEmpty().contains(activity.packageName))
         } finally {
             AppFeedbackHelper.resetForTest(activity)
+        }
+    }
+
+    @Test
+    fun billing8_endToEndPurchasePendingErrorsRevokeOfflineAndDialogFlow() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        AdFreeBillingManager.resetForTest(ctx)
+
+        val samplePromoJson = """
+            {
+              "apps": [
+                {"packageId": "org.allpick.pdfconverter", "name": "PDF Converter", "subtitle": "Offline PDF", "badge": "PDF", "accent": "#EA580C", "live": true}
+              ]
+            }
+        """.trimIndent()
+        ctx.getSharedPreferences("allpick_cross_promo", Context.MODE_PRIVATE)
+            .edit()
+            .putString("catalog_json_v1", samplePromoJson)
+            .commit()
+
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            val adContainer = activity.findViewById<View>(R.id.adContainer)
+            val crossPromo = activity.findViewById<LinearLayout>(R.id.crossPromoContainer)
+            assertEquals(View.VISIBLE, adContainer.visibility)
+            assertEquals(View.VISIBLE, crossPromo.visibility)
+
+            // 1. Real Purchase JSON (purchaseState = 4 -> PENDING) must keep isAdFree false
+            val pendingJson = """
+                {
+                  "orderId": "GPA.1111-1111-1111-00001",
+                  "packageName": "${ctx.packageName}",
+                  "productIds": ["${AdFreeBillingManager.PRODUCT_ID_AD_FREE}"],
+                  "purchaseTime": 1700000000000,
+                  "purchaseState": 4,
+                  "purchaseToken": "tok_ocr_pending",
+                  "acknowledged": false
+                }
+            """.trimIndent()
+            val pendingPurchase = Purchase(pendingJson, "sig_pending")
+            assertEquals(Purchase.PurchaseState.PENDING, pendingPurchase.purchaseState)
+
+            var pendingMsg: String? = null
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.OK,
+                listOf(pendingPurchase)
+            ) { pendingMsg = it }
+            assertFalse("PENDING purchase must NOT unlock Ad-Free", AdFreeBillingManager.isAdFree(ctx))
+            assertEquals(ctx.getString(R.string.billing_purchase_pending), pendingMsg)
+            assertEquals(View.VISIBLE, adContainer.visibility)
+
+            // 2. ITEM_ALREADY_OWNED & ERROR deliver localized messages; USER_CANCELED stays silent
+            var alreadyOwnedMsg: String? = null
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED,
+                null
+            ) { alreadyOwnedMsg = it }
+            assertEquals(ctx.getString(R.string.billing_already_subscribed), alreadyOwnedMsg)
+
+            var errorMsg: String? = null
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.ERROR,
+                null
+            ) { errorMsg = it }
+            assertEquals(ctx.getString(R.string.billing_purchase_failed), errorMsg)
+
+            var cancelCallbackCalled = false
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.USER_CANCELED,
+                null
+            ) { cancelCallbackCalled = true }
+            assertFalse("USER_CANCELED must stay silent", cancelCallbackCalled)
+
+            // 3. Offer selection prefers base plan (offerId == null)
+            val bestOffer = AdFreeBillingManager.selectOfferForBasePlanForTest(
+                listOf(
+                    AdFreeBillingManager.OfferCandidate("yearly", "intro_discount", "tok_intro"),
+                    AdFreeBillingManager.OfferCandidate("yearly", null, "tok_base_yearly")
+                ),
+                AdFreeBillingManager.BASE_PLAN_YEARLY
+            )
+            assertEquals("tok_base_yearly", bestOffer?.offerToken)
+
+            // 4. Open AdFreeDialog while unpaid, test live price updates & auto-dismiss on purchase
+            val unpaidDialog = AdFreeDialog.show(activity)
+            assertNotNull(unpaidDialog)
+            assertTrue(unpaidDialog!!.isShowing)
+            val unpaidDecor = unpaidDialog.window!!.decorView
+            val cardMonthly = unpaidDecor.findViewWithTag<View>("card_monthly")
+            val cardYearly = unpaidDecor.findViewWithTag<View>("card_yearly")
+            val priceMonthly = unpaidDecor.findViewWithTag<TextView>("price_monthly")
+            val priceYearly = unpaidDecor.findViewWithTag<TextView>("price_yearly")
+            val manageBtnUnpaid = unpaidDecor.findViewWithTag<View>("btn_manage_subscription")
+            assertTrue(cardMonthly.isEnabled)
+            assertTrue(cardYearly.isEnabled)
+            assertEquals(View.GONE, manageBtnUnpaid.visibility)
+
+            AdFreeBillingManager.setCachedPricesForTest("$4.99", "$29.99")
+            assertEquals(activity.getString(R.string.ad_free_price_monthly_dynamic, "$4.99"), priceMonthly.text.toString())
+            assertEquals(activity.getString(R.string.ad_free_price_yearly_dynamic, "$29.99"), priceYearly.text.toString())
+
+            // 5. Real Purchase JSON (purchaseState = 0 -> PURCHASED) unlocks Ad-Free & hides banner + cross-promo
+            val purchasedJson = """
+                {
+                  "orderId": "GPA.1111-1111-1111-00002",
+                  "packageName": "${ctx.packageName}",
+                  "productIds": ["${AdFreeBillingManager.PRODUCT_ID_AD_FREE}"],
+                  "purchaseTime": 1700000001000,
+                  "purchaseState": 0,
+                  "purchaseToken": "tok_ocr_purchased",
+                  "acknowledged": true
+                }
+            """.trimIndent()
+            val purchased = Purchase(purchasedJson, "sig_purchased")
+            assertEquals(Purchase.PurchaseState.PURCHASED, purchased.purchaseState)
+
+            var successMsg: String? = null
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.OK,
+                listOf(purchased)
+            ) { successMsg = it }
+            assertTrue(AdFreeBillingManager.isAdFree(ctx))
+            assertEquals(ctx.getString(R.string.billing_purchase_success), successMsg)
+            assertEquals(View.GONE, adContainer.visibility)
+            assertEquals(View.GONE, crossPromo.visibility)
+            assertFalse("Dialog must auto-dismiss after purchase", unpaidDialog.isShowing)
+
+            // Pre-use and post-use interstitial gates run immediately when Ad-Free
+            var preRan = false
+            var postRan = false
+            AdManager.showBeforeAction(activity) { preRan = true }
+            AdManager.showAfterAction(activity) { postRan = true }
+            assertTrue(preRan)
+            assertTrue(postRan)
+
+            // PENDING must not revoke an already active subscription
+            AdFreeBillingManager.handlePurchasesUpdatedForTest(
+                ctx,
+                BillingClient.BillingResponseCode.OK,
+                listOf(pendingPurchase)
+            )
+            assertTrue(AdFreeBillingManager.isAdFree(ctx))
+
+            // 6. Subscribed AdFreeDialog disables cards and displays Manage Subscription button
+            val subDialog = AdFreeDialog.show(activity)
+            assertNotNull(subDialog)
+            val subDecor = subDialog!!.window!!.decorView
+            val subMonthly = subDecor.findViewWithTag<View>("card_monthly")
+            val subYearly = subDecor.findViewWithTag<View>("card_yearly")
+            val subActiveBadge = subDecor.findViewWithTag<View>("active_badge")
+            val subManageBtn = subDecor.findViewWithTag<View>("btn_manage_subscription")
+            assertFalse(subMonthly.isEnabled)
+            assertFalse(subYearly.isEnabled)
+            assertEquals(View.VISIBLE, subActiveBadge.visibility)
+            assertEquals(View.VISIBLE, subManageBtn.visibility)
+
+            // 7. SERVICE_UNAVAILABLE preserves cached true state (offline safe)
+            AdFreeBillingManager.applyQueriedPurchasesForTest(
+                ctx,
+                BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
+                emptyList()
+            )
+            assertTrue(AdFreeBillingManager.isAdFree(ctx))
+            assertEquals(View.GONE, adContainer.visibility)
+
+            // 8. OK with empty list revokes true -> false, restores banner, and re-enables cards in open dialog
+            AdFreeBillingManager.applyQueriedPurchasesForTest(
+                ctx,
+                BillingClient.BillingResponseCode.OK,
+                emptyList()
+            )
+            assertFalse(AdFreeBillingManager.isAdFree(ctx))
+            assertEquals(View.VISIBLE, adContainer.visibility)
+            assertTrue(subMonthly.isEnabled)
+            assertEquals(View.GONE, subManageBtn.visibility)
+            subDialog.dismiss()
+        } finally {
+            AdFreeBillingManager.resetForTest(ctx)
+            ctx.getSharedPreferences("allpick_cross_promo", Context.MODE_PRIVATE).edit().clear().commit()
+            controller.destroy()
+        }
+    }
+
+    @Test
+    fun windowInsets_routeBottomAndImePaddingToScrollViewWhenAdContainerGone() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        AdFreeBillingManager.resetForTest(ctx)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            val rootContainer = activity.findViewById<View>(R.id.rootContainer)
+            val scrollView = activity.findViewById<ScrollView>(R.id.mainScrollView)
+            val adContainer = activity.findViewById<View>(R.id.adContainer)
+
+            val baseScrollBottom = scrollView.paddingBottom
+            val baseAdBottom = adContainer.paddingBottom
+
+            val navAndImeInsets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 84, 0, 126))
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 320))
+                .build()
+
+            // Unpaid: adContainer VISIBLE -> bottom inset applies to adContainer, scrollView stays at base
+            ViewCompat.dispatchApplyWindowInsets(rootContainer, navAndImeInsets)
+            assertEquals(baseAdBottom + 320, adContainer.paddingBottom)
+            assertEquals(baseScrollBottom, scrollView.paddingBottom)
+
+            // Paid (Ad-Free): adContainer GONE -> bottom inset routes to scrollView, adContainer bottom resets to 0
+            AdFreeBillingManager.setAdFree(ctx, true)
+            assertEquals(View.GONE, adContainer.visibility)
+            ViewCompat.dispatchApplyWindowInsets(rootContainer, navAndImeInsets)
+            assertEquals(0, adContainer.paddingBottom)
+            assertEquals(baseScrollBottom + 320, scrollView.paddingBottom)
+
+            // Nav bar only (no IME) while Ad-Free
+            val navOnlyInsets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 84, 0, 126))
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(rootContainer, navOnlyInsets)
+            assertEquals(baseScrollBottom + 126, scrollView.paddingBottom)
+        } finally {
+            AdFreeBillingManager.resetForTest(ctx)
+            controller.destroy()
         }
     }
 }

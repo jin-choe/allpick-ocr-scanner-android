@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -79,6 +80,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnShareText: Button
     private lateinit var btnHistory: Button
     private lateinit var tvPrivacyLink: TextView
+    private lateinit var crossPromoContainer: LinearLayout
     private lateinit var adContainer: FrameLayout
 
     // State
@@ -87,6 +89,7 @@ class MainActivity : AppCompatActivity() {
     private var lastSourceUris: List<Uri> = emptyList()
     private var lastWasPdf: Boolean = false
     private var isProcessing: Boolean = false
+    private var isWaitingForActionAd: Boolean = false
 
     // AdMob & Billing state
     private var adView: AdView? = null
@@ -157,7 +160,6 @@ class MainActivity : AppCompatActivity() {
         AdFreeBillingManager.init(this)
         AdFreeBillingManager.addListener(billingStateListener)
         applyAdFreeState(AdFreeBillingManager.isAdFree(this))
-        AllpickCrossPromo.attach(this, findViewById(R.id.crossPromoContainer))
         handleIncomingShareIntent(intent)
     }
 
@@ -192,31 +194,16 @@ class MainActivity : AppCompatActivity() {
         btnShareText = findViewById(R.id.btnShareText)
         btnHistory = findViewById(R.id.btnHistory)
         tvPrivacyLink = findViewById(R.id.tvPrivacyLink)
+        crossPromoContainer = findViewById(R.id.crossPromoContainer)
         adContainer = findViewById(R.id.adContainer)
     }
 
     private fun applySystemBarInsets() {
-        SystemBarsHelper.applyInsets(
-            view = topHeader,
-            applyTop = true,
-            applyBottom = false,
-            applyLeft = true,
-            applyRight = true
-        )
-        SystemBarsHelper.applyInsets(
-            view = mainScrollView,
-            applyTop = false,
-            applyBottom = false,
-            applyLeft = true,
-            applyRight = true
-        )
-        SystemBarsHelper.applyInsets(
-            view = adContainer,
-            applyTop = false,
-            applyBottom = true,
-            applyLeft = true,
-            applyRight = true,
-            includeIme = true
+        SystemBarsHelper.applyLayoutInsets(
+            rootView = findViewById(R.id.rootContainer),
+            topView = topHeader,
+            scrollView = mainScrollView,
+            bottomBar = adContainer
         )
     }
 
@@ -311,13 +298,13 @@ class MainActivity : AppCompatActivity() {
         btnAddLanguage.setOnClickListener { showAddLanguageDialog() }
 
         btnScanCamera.setOnClickListener {
-            AdManager.showBeforeAction(this) {
+            runWithPreUseAd {
                 startDocumentScanner()
             }
         }
 
         btnPickGallery.setOnClickListener {
-            AdManager.showBeforeAction(this) {
+            runWithPreUseAd {
                 galleryPickerLauncher.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
@@ -325,7 +312,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPickPdf.setOnClickListener {
-            AdManager.showBeforeAction(this) {
+            runWithPreUseAd {
                 pdfPickerLauncher.launch(arrayOf("application/pdf"))
             }
         }
@@ -731,6 +718,25 @@ class MainActivity : AppCompatActivity() {
         progressContainer.visibility = View.GONE
     }
 
+    private fun runWithPreUseAd(action: () -> Unit) {
+        if (isProcessing || isWaitingForActionAd) return
+        isWaitingForActionAd = true
+        setPrimaryActionButtonsEnabled(false)
+        AdManager.showBeforeAction(this) {
+            isWaitingForActionAd = false
+            setPrimaryActionButtonsEnabled(true)
+            if (!isFinishing && !isDestroyed) {
+                action()
+            }
+        }
+    }
+
+    private fun setPrimaryActionButtonsEnabled(enabled: Boolean) {
+        btnScanCamera.isEnabled = enabled
+        btnPickGallery.isEnabled = enabled
+        btnPickPdf.isEnabled = enabled
+    }
+
     private fun applyAdFreeState(adFree: Boolean) {
         if (adFree) {
             btnRemoveAds.text = getString(R.string.btn_ad_free_active)
@@ -743,6 +749,8 @@ class MainActivity : AppCompatActivity() {
             adView = null
             adContainer.removeAllViews()
             adContainer.visibility = View.GONE
+            crossPromoContainer.removeAllViews()
+            crossPromoContainer.visibility = View.GONE
         } else {
             btnRemoveAds.text = getString(R.string.btn_remove_ads)
             btnRemoveAds.setTextColor(Color.parseColor("#FEF08A"))
@@ -751,7 +759,11 @@ class MainActivity : AppCompatActivity() {
 
             adContainer.visibility = View.VISIBLE
             initAds()
+            if (crossPromoContainer.childCount == 0) {
+                AllpickCrossPromo.attach(this, crossPromoContainer)
+            }
         }
+        ViewCompat.requestApplyInsets(window.decorView)
     }
 
     private fun initAds() {

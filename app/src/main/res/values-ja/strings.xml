@@ -143,7 +143,10 @@
     <string name="billing_restore_success">広告非表示サブスクリプションを復元しました！</string>
     <string name="billing_restore_none">このGoogleアカウントで有効な広告非表示サブスクリプションが見つかりませんでした。</string>
     <string name="billing_purchase_success">ありがとうございます！すべての広告が非表示になりました。</string>
+    <string name="billing_purchase_pending">お支払いの確認待ちです。承認後に自動で反映されます。</string>
+    <string name="billing_purchase_failed">購入を完了できませんでした。しばらくしてから再度お試しください。</string>
     <string name="billing_launch_failed">Google Play決済画面を開けませんでした。もう一度お試しください。</string>
+    <string name="btn_manage_subscription">サブスクリプションを管理</string>
 
     <!-- In-App Feedback & Bug Report -->
     <string name="btn_bug_report">不具合報告・お問い合わせ</string>

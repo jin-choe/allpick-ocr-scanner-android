@@ -26,8 +26,13 @@ object AdManager {
     private const val POST_USE_COOLDOWN_MS = 45_000L
     private const val PRE_USE_WAIT_TIMEOUT_MS = 2_200L
 
+    private class PendingWaiter(
+        val onAdResult: (InterstitialAd?) -> Unit,
+        val cancelWithoutProceed: () -> Unit
+    )
+
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val pendingWaiters = CopyOnWriteArrayList<(InterstitialAd?) -> Unit>()
+    private val pendingWaiters = CopyOnWriteArrayList<PendingWaiter>()
 
     @Volatile
     private var interstitialAd: InterstitialAd? = null
@@ -42,40 +47,47 @@ object AdManager {
         if (isRobolectric()) return
         val appCtx = context.applicationContext ?: context
         if (AdFreeBillingManager.isAdFree(appCtx)) {
-            interstitialAd = null
+            clearCachedAds()
             return
         }
         if (interstitialAd != null || isLoading) return
 
         isLoading = true
-        try {
-            InterstitialAd.load(
-                appCtx,
-                BuildConfig.ADMOB_INTERSTITIAL_ID,
-                AdRequest.Builder().build(),
-                object : InterstitialAdLoadCallback() {
-                    override fun onAdLoaded(ad: InterstitialAd) {
-                        isLoading = false
-                        if (AdFreeBillingManager.isAdFree(appCtx)) {
+        runOnMain {
+            if (AdFreeBillingManager.isAdFree(appCtx)) {
+                isLoading = false
+                clearCachedAds()
+                return@runOnMain
+            }
+            try {
+                InterstitialAd.load(
+                    appCtx,
+                    BuildConfig.ADMOB_INTERSTITIAL_ID,
+                    AdRequest.Builder().build(),
+                    object : InterstitialAdLoadCallback() {
+                        override fun onAdLoaded(ad: InterstitialAd) {
+                            isLoading = false
+                            if (AdFreeBillingManager.isAdFree(appCtx)) {
+                                interstitialAd = null
+                                notifyPendingWaiters(null)
+                                return
+                            }
+                            interstitialAd = ad
+                            notifyPendingWaiters(ad)
+                        }
+
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            isLoading = false
                             interstitialAd = null
                             notifyPendingWaiters(null)
-                            return
                         }
-                        interstitialAd = ad
-                        notifyPendingWaiters(ad)
                     }
-
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        isLoading = false
-                        interstitialAd = null
-                        notifyPendingWaiters(null)
-                    }
-                }
-            )
-        } catch (_: Throwable) {
-            isLoading = false
-            interstitialAd = null
-            notifyPendingWaiters(null)
+                )
+            } catch (_: Throwable) {
+                isLoading = false
+                interstitialAd = null
+                notifyPendingWaiters(null)
+            }
         }
     }
 
@@ -126,29 +138,35 @@ object AdManager {
             return
         }
 
-        val waiterRef = AtomicReference<((InterstitialAd?) -> Unit)?>(null)
+        val waiterRef = AtomicReference<PendingWaiter?>(null)
         val timeoutRunnable = Runnable {
             waiterRef.get()?.let { pendingWaiters.remove(it) }
             proceedOnce()
         }
 
-        val waiter: (InterstitialAd?) -> Unit = { loadedAd ->
-            mainHandler.removeCallbacks(timeoutRunnable)
-            if (proceeded.get()) {
-                // Already timed out and proceeded; leave loadedAd cached if still present.
-            } else if (loadedAd != null &&
-                !AdFreeBillingManager.isAdFree(activity) &&
-                !activity.isFinishing &&
-                !activity.isDestroyed
-            ) {
-                if (interstitialAd === loadedAd) {
-                    interstitialAd = null
+        val waiter = PendingWaiter(
+            onAdResult = { loadedAd ->
+                mainHandler.removeCallbacks(timeoutRunnable)
+                if (proceeded.get()) {
+                    // Already timed out and proceeded; leave loadedAd cached if still present.
+                } else if (loadedAd != null &&
+                    !AdFreeBillingManager.isAdFree(activity) &&
+                    !activity.isFinishing &&
+                    !activity.isDestroyed
+                ) {
+                    if (interstitialAd === loadedAd) {
+                        interstitialAd = null
+                    }
+                    showInterstitialNow(activity, loadedAd) { proceedOnce() }
+                } else {
+                    proceedOnce()
                 }
-                showInterstitialNow(activity, loadedAd) { proceedOnce() }
-            } else {
-                proceedOnce()
+            },
+            cancelWithoutProceed = {
+                mainHandler.removeCallbacks(timeoutRunnable)
+                proceeded.set(true)
             }
-        }
+        )
 
         waiterRef.set(waiter)
         pendingWaiters.add(waiter)
@@ -228,14 +246,13 @@ object AdManager {
             val waiters = ArrayList(pendingWaiters)
             pendingWaiters.clear()
             if (waiters.isEmpty()) return@runOnMain
-            if (ad != null) {
-                waiters.first().invoke(ad)
-                for (i in 1 until waiters.size) {
-                    waiters[i].invoke(null)
-                }
-            } else {
-                waiters.forEach { it.invoke(null) }
+            // Only the first waiter consumes the result; cancel duplicate concurrent waiters
+            // so rapid double-taps can never fire an action behind a showing interstitial.
+            val first = waiters.first()
+            for (i in 1 until waiters.size) {
+                waiters[i].cancelWithoutProceed()
             }
+            first.onAdResult(ad)
         }
     }
 

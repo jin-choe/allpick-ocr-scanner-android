@@ -143,7 +143,10 @@
     <string name="billing_restore_success">¡Suscripción sin anuncios restaurada!</string>
     <string name="billing_restore_none">No se encontró ninguna suscripción sin anuncios activa en esta cuenta de Google.</string>
     <string name="billing_purchase_success">¡Gracias! Se han eliminado todos los anuncios.</string>
+    <string name="billing_purchase_pending">Tu compra está pendiente de confirmación por Google Play.</string>
+    <string name="billing_purchase_failed">No se pudo completar la compra. Inténtalo de nuevo más tarde.</string>
     <string name="billing_launch_failed">No se pudo iniciar el pago de Google Play. Inténtalo de nuevo.</string>
+    <string name="btn_manage_subscription">Administrar suscripción</string>
 
     <!-- In-App Feedback & Bug Report -->
     <string name="btn_bug_report">Reportar error / Comentarios</string>

@@ -5,7 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
+import androidx.annotation.VisibleForTesting
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -17,12 +17,11 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Manages the unified Allpick Ad-Free subscription ("allpick_ad_free") with
- * "monthly" and "yearly" base plans via Google Play Billing Library 7.1.1.
+ * "monthly" and "yearly" base plans via Google Play Billing Library 8.0.0.
  */
 object AdFreeBillingManager {
 
@@ -32,10 +31,21 @@ object AdFreeBillingManager {
 
     private const val PREFS_NAME = "allpick_billing_prefs"
     private const val KEY_IS_AD_FREE = "is_ad_free"
+    private const val PURCHASE_IN_FLIGHT_TIMEOUT_MS = 15_000L
+    private val ACK_RETRY_DELAYS_MS = longArrayOf(1_500L, 4_000L, 9_000L)
+
+    @VisibleForTesting
+    internal data class OfferCandidate(
+        val basePlanId: String,
+        val offerId: String?,
+        val offerToken: String
+    )
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<(Boolean) -> Unit>()
-    private val pendingConnectCallbacks = CopyOnWriteArrayList<(Boolean) -> Unit>()
+    private val priceListeners = CopyOnWriteArraySet<() -> Unit>()
+    private val connectionLock = Any()
+    private val pendingConnectCallbacks = mutableListOf<(Boolean) -> Unit>()
 
     @Volatile
     private var appContext: Context? = null
@@ -45,6 +55,9 @@ object AdFreeBillingManager {
 
     @Volatile
     private var isConnecting: Boolean = false
+
+    @Volatile
+    private var purchaseInFlight: Boolean = false
 
     @Volatile
     private var adFreeProductDetails: ProductDetails? = null
@@ -61,30 +74,20 @@ object AdFreeBillingManager {
     @Volatile
     private var yearlyFormattedPrice: String? = null
 
+    @Volatile
+    private var pendingMessageCallback: ((String) -> Unit)? = null
+
+    private val purchaseInFlightResetRunnable = Runnable {
+        synchronized(connectionLock) {
+            purchaseInFlight = false
+            pendingMessageCallback = null
+        }
+    }
+
     private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
         val ctx = appContext ?: return@PurchasesUpdatedListener
-        when (billingResult.responseCode) {
-            BillingClient.BillingResponseCode.OK -> {
-                val list = purchases.orEmpty()
-                if (list.isNotEmpty()) {
-                    val wasAdFree = isAdFree(ctx)
-                    processPurchases(ctx, list, allowRevoke = false)
-                    if (!wasAdFree && isAdFree(ctx)) {
-                        runOnMain {
-                            Toast.makeText(
-                                ctx,
-                                ctx.getString(R.string.billing_purchase_success),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                }
-            }
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                queryActivePurchases(ctx, null)
-            }
-            else -> Unit
-        }
+        val callback = clearPurchaseInFlightAndTakeCallback()
+        handlePurchasesUpdatedInternal(ctx, billingResult.responseCode, purchases, callback)
     }
 
     fun init(context: Context) {
@@ -108,6 +111,9 @@ object AdFreeBillingManager {
         val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val previous = prefs.getBoolean(KEY_IS_AD_FREE, false)
         prefs.edit().putBoolean(KEY_IS_AD_FREE, adFree).apply()
+        if (adFree) {
+            AdManager.clearCachedAds()
+        }
         if (previous != adFree) {
             notifyListeners(adFree)
         }
@@ -119,6 +125,14 @@ object AdFreeBillingManager {
 
     fun removeListener(listener: (Boolean) -> Unit) {
         listeners.remove(listener)
+    }
+
+    fun addPriceListener(listener: () -> Unit) {
+        priceListeners.add(listener)
+    }
+
+    fun removePriceListener(listener: () -> Unit) {
+        priceListeners.remove(listener)
     }
 
     fun getMonthlyPriceText(context: Context): String {
@@ -154,7 +168,9 @@ object AdFreeBillingManager {
         ensureClient(appCtx)
         connectIfNeeded(appCtx) { connected ->
             if (connected) {
-                queryProductDetails()
+                if (adFreeProductDetails == null) {
+                    queryProductDetails()
+                }
                 queryActivePurchases(appCtx, onComplete)
             } else {
                 val current = isAdFree(appCtx)
@@ -170,36 +186,46 @@ object AdFreeBillingManager {
         basePlanId: String,
         onMessage: (String) -> Unit
     ) {
-        if (isAdFree(activity)) {
-            onMessage(activity.getString(R.string.billing_already_subscribed))
+        val appCtx = activity.applicationContext ?: activity
+        appContext = appCtx
+
+        if (isAdFree(appCtx)) {
+            deliverMessage(onMessage, activity.getString(R.string.billing_already_subscribed))
             return
         }
 
         if (isRobolectric()) {
-            onMessage(activity.getString(R.string.billing_not_ready))
+            deliverMessage(onMessage, activity.getString(R.string.billing_not_ready))
             return
         }
 
-        val appCtx = activity.applicationContext ?: activity
-        appContext = appCtx
         val client = ensureClient(appCtx)
+        if (!client.isReady) {
+            connectIfNeeded(appCtx, onReady = null)
+            deliverMessage(onMessage, activity.getString(R.string.billing_not_ready))
+            return
+        }
+
         val details = adFreeProductDetails
         val offerToken = when (basePlanId) {
             BASE_PLAN_MONTHLY -> monthlyOfferToken
             BASE_PLAN_YEARLY -> yearlyOfferToken
-            else -> null
+            else -> findBestOffer(details?.subscriptionOfferDetails.orEmpty(), basePlanId)?.offerToken
         }
 
-        if (!client.isReady || details == null || offerToken == null || offerToken.isBlank()) {
-            connectIfNeeded(appCtx) { connected ->
-                if (connected) {
-                    queryProductDetails()
-                    queryActivePurchases(appCtx, null)
-                }
-            }
-            onMessage(activity.getString(R.string.billing_not_ready))
+        if (details == null || offerToken.isNullOrBlank()) {
+            queryProductDetails()
+            deliverMessage(onMessage, activity.getString(R.string.billing_not_ready))
             return
         }
+
+        synchronized(connectionLock) {
+            if (purchaseInFlight) return
+            purchaseInFlight = true
+            pendingMessageCallback = onMessage
+        }
+        mainHandler.removeCallbacks(purchaseInFlightResetRunnable)
+        mainHandler.postDelayed(purchaseInFlightResetRunnable, PURCHASE_IN_FLIGHT_TIMEOUT_MS)
 
         val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
@@ -210,18 +236,73 @@ object AdFreeBillingManager {
             .setProductDetailsParamsList(listOf(productDetailsParams))
             .build()
 
-        val result = client.launchBillingFlow(activity, flowParams)
-        when (result.responseCode) {
-            BillingClient.BillingResponseCode.OK,
-            BillingClient.BillingResponseCode.USER_CANCELED -> Unit
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                refreshPurchases(activity)
-                onMessage(activity.getString(R.string.billing_already_subscribed))
+        try {
+            val result = client.launchBillingFlow(activity, flowParams)
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                clearPurchaseInFlightAndTakeCallback()
+                when (result.responseCode) {
+                    BillingClient.BillingResponseCode.USER_CANCELED -> Unit
+                    BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                        refreshPurchases(appCtx)
+                        deliverMessage(onMessage, activity.getString(R.string.billing_already_subscribed))
+                    }
+                    else -> {
+                        deliverMessage(onMessage, activity.getString(R.string.billing_launch_failed))
+                    }
+                }
             }
-            else -> {
-                onMessage(activity.getString(R.string.billing_launch_failed))
-            }
+        } catch (_: Throwable) {
+            clearPurchaseInFlightAndTakeCallback()
+            deliverMessage(onMessage, activity.getString(R.string.billing_launch_failed))
         }
+    }
+
+    @VisibleForTesting
+    internal fun handlePurchasesUpdatedForTest(
+        context: Context,
+        responseCode: Int,
+        purchases: List<Purchase>?,
+        onMessage: ((String) -> Unit)? = null
+    ) {
+        val appCtx = context.applicationContext ?: context
+        appContext = appCtx
+        clearPurchaseInFlightAndTakeCallback()
+        handlePurchasesUpdatedInternal(appCtx, responseCode, purchases, onMessage)
+    }
+
+    @VisibleForTesting
+    internal fun applyQueriedPurchasesForTest(
+        context: Context,
+        responseCode: Int,
+        purchases: List<Purchase>?
+    ) {
+        val appCtx = context.applicationContext ?: context
+        appContext = appCtx
+        applyQueriedPurchasesInternal(appCtx, responseCode, purchases)
+    }
+
+    @VisibleForTesting
+    internal fun selectOfferForBasePlanForTest(
+        offers: List<OfferCandidate>,
+        basePlanId: String
+    ): OfferCandidate? {
+        return offers.firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
+            ?: offers.firstOrNull { it.basePlanId == basePlanId }
+    }
+
+    @VisibleForTesting
+    internal fun setCachedPricesForTest(monthly: String?, yearly: String?) {
+        monthlyFormattedPrice = monthly
+        yearlyFormattedPrice = yearly
+        notifyPriceListeners()
+    }
+
+    @VisibleForTesting
+    internal fun resetForTest(context: Context) {
+        clearPurchaseInFlightAndTakeCallback()
+        monthlyFormattedPrice = null
+        yearlyFormattedPrice = null
+        setAdFree(context, false)
     }
 
     private fun ensureClient(appCtx: Context): BillingClient {
@@ -242,50 +323,149 @@ object AdFreeBillingManager {
     }
 
     private fun connectIfNeeded(appCtx: Context, onReady: ((Boolean) -> Unit)?) {
-        val client = billingClient ?: ensureClient(appCtx)
-        if (client.isReady) {
+        if (isRobolectric()) {
+            onReady?.invoke(false)
+            return
+        }
+        val client = ensureClient(appCtx)
+        val shouldStartConnection: Boolean
+        synchronized(connectionLock) {
+            if (client.isReady) {
+                shouldStartConnection = false
+            } else {
+                if (onReady != null) {
+                    pendingConnectCallbacks.add(onReady)
+                }
+                if (isConnecting) {
+                    return
+                }
+                isConnecting = true
+                shouldStartConnection = true
+            }
+        }
+
+        if (!shouldStartConnection) {
             if (adFreeProductDetails == null) {
                 queryProductDetails()
             }
             onReady?.invoke(true)
             return
         }
-        if (onReady != null) {
-            pendingConnectCallbacks.add(onReady)
-        }
-        if (isConnecting) {
-            return
-        }
-        isConnecting = true
+
         try {
             client.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
-                    isConnecting = false
                     val ok = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+                    val callbacks = drainConnectCallbacks()
                     if (ok) {
                         queryProductDetails()
-                        queryActivePurchases(appCtx, null)
+                        if (callbacks.isEmpty()) {
+                            queryActivePurchases(appCtx, null)
+                        }
                     }
-                    drainConnectCallbacks(ok)
+                    invokeConnectCallbacks(callbacks, ok)
                 }
 
                 override fun onBillingServiceDisconnected() {
-                    isConnecting = false
-                    drainConnectCallbacks(false)
+                    val callbacks = drainConnectCallbacks()
+                    invokeConnectCallbacks(callbacks, false)
                 }
             })
         } catch (_: Throwable) {
-            isConnecting = false
-            drainConnectCallbacks(false)
+            val callbacks = drainConnectCallbacks()
+            invokeConnectCallbacks(callbacks, false)
         }
     }
 
-    private fun drainConnectCallbacks(connected: Boolean) {
-        val callbacks = ArrayList(pendingConnectCallbacks)
-        pendingConnectCallbacks.clear()
-        for (cb in callbacks) {
-            cb(connected)
+    private fun drainConnectCallbacks(): List<(Boolean) -> Unit> {
+        synchronized(connectionLock) {
+            isConnecting = false
+            val callbacks = pendingConnectCallbacks.toList()
+            pendingConnectCallbacks.clear()
+            return callbacks
         }
+    }
+
+    private fun invokeConnectCallbacks(callbacks: List<(Boolean) -> Unit>, connected: Boolean) {
+        for (cb in callbacks) {
+            try {
+                cb(connected)
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun clearPurchaseInFlightAndTakeCallback(): ((String) -> Unit)? {
+        mainHandler.removeCallbacks(purchaseInFlightResetRunnable)
+        synchronized(connectionLock) {
+            purchaseInFlight = false
+            val cb = pendingMessageCallback
+            pendingMessageCallback = null
+            return cb
+        }
+    }
+
+    private fun handlePurchasesUpdatedInternal(
+        ctx: Context,
+        responseCode: Int,
+        purchases: List<Purchase>?,
+        callback: ((String) -> Unit)?
+    ) {
+        when (responseCode) {
+            BillingClient.BillingResponseCode.OK -> {
+                var granted = false
+                var hasPending = false
+                for (purchase in purchases.orEmpty()) {
+                    if (!purchase.products.contains(PRODUCT_ID_AD_FREE)) continue
+                    when (purchase.purchaseState) {
+                        Purchase.PurchaseState.PURCHASED -> {
+                            granted = true
+                            acknowledgeWithRetry(purchase, attempt = 0)
+                        }
+                        Purchase.PurchaseState.PENDING -> {
+                            hasPending = true
+                        }
+                    }
+                }
+                if (granted) {
+                    setAdFree(ctx, true)
+                    deliverMessage(callback, ctx.getString(R.string.billing_purchase_success))
+                } else if (hasPending) {
+                    deliverMessage(callback, ctx.getString(R.string.billing_purchase_pending))
+                }
+            }
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                refreshPurchases(ctx)
+                deliverMessage(callback, ctx.getString(R.string.billing_already_subscribed))
+            }
+            BillingClient.BillingResponseCode.USER_CANCELED -> {
+                // Silent on user cancel
+            }
+            else -> {
+                deliverMessage(callback, ctx.getString(R.string.billing_purchase_failed))
+            }
+        }
+    }
+
+    private fun applyQueriedPurchasesInternal(
+        appCtx: Context,
+        responseCode: Int,
+        purchases: List<Purchase>?
+    ): Boolean {
+        if (responseCode != BillingClient.BillingResponseCode.OK) {
+            return isAdFree(appCtx)
+        }
+        var hasActive = false
+        for (purchase in purchases.orEmpty()) {
+            if (purchase.products.contains(PRODUCT_ID_AD_FREE) &&
+                purchase.purchaseState == Purchase.PurchaseState.PURCHASED
+            ) {
+                hasActive = true
+                acknowledgeWithRetry(purchase, attempt = 0)
+            }
+        }
+        setAdFree(appCtx, hasActive)
+        return hasActive
     }
 
     private fun queryProductDetails() {
@@ -322,6 +502,8 @@ object AdFreeBillingManager {
                     monthlyOffer?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
                 yearlyFormattedPrice =
                     yearlyOffer?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
+
+                notifyPriceListeners()
             }
         } catch (_: Throwable) {
         }
@@ -331,8 +513,8 @@ object AdFreeBillingManager {
         offers: List<ProductDetails.SubscriptionOfferDetails>,
         basePlanId: String
     ): ProductDetails.SubscriptionOfferDetails? {
-        val matching = offers.filter { it.basePlanId == basePlanId }
-        return matching.firstOrNull { it.offerId == null } ?: matching.firstOrNull()
+        return offers.firstOrNull { it.basePlanId == basePlanId && it.offerId == null }
+            ?: offers.firstOrNull { it.basePlanId == basePlanId }
     }
 
     private fun queryActivePurchases(appCtx: Context, onComplete: ((Boolean) -> Unit)?) {
@@ -351,10 +533,7 @@ object AdFreeBillingManager {
 
         try {
             client.queryPurchasesAsync(params) { billingResult, purchases ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    processPurchases(appCtx, purchases, allowRevoke = true)
-                }
-                val active = isAdFree(appCtx)
+                val active = applyQueriedPurchasesInternal(appCtx, billingResult.responseCode, purchases)
                 onComplete?.let { cb -> runOnMain { cb(active) } }
             }
         } catch (_: Throwable) {
@@ -362,32 +541,25 @@ object AdFreeBillingManager {
         }
     }
 
-    private fun processPurchases(
-        appCtx: Context,
-        purchases: List<Purchase>,
-        allowRevoke: Boolean
-    ) {
-        val activeMatching = purchases.filter { purchase ->
-            purchase.products.contains(PRODUCT_ID_AD_FREE) &&
-                purchase.purchaseState == Purchase.PurchaseState.PURCHASED
-        }
-
-        for (purchase in activeMatching) {
-            if (!purchase.isAcknowledged) {
-                acknowledgePurchase(appCtx, purchase)
+    private fun acknowledgeWithRetry(purchase: Purchase, attempt: Int = 0) {
+        if (isRobolectric()) return
+        if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED || purchase.isAcknowledged) return
+        val client = billingClient
+        if (client == null || !client.isReady) {
+            if (attempt < ACK_RETRY_DELAYS_MS.size) {
+                val delayMs = ACK_RETRY_DELAYS_MS[attempt]
+                mainHandler.postDelayed({
+                    appContext?.let { ctx ->
+                        connectIfNeeded(ctx) { connected ->
+                            if (connected) {
+                                acknowledgeWithRetry(purchase, attempt + 1)
+                            }
+                        }
+                    }
+                }, delayMs)
             }
+            return
         }
-
-        if (activeMatching.isNotEmpty()) {
-            setAdFree(appCtx, true)
-        } else if (allowRevoke) {
-            setAdFree(appCtx, false)
-        }
-    }
-
-    private fun acknowledgePurchase(appCtx: Context, purchase: Purchase) {
-        val client = billingClient ?: return
-        if (!client.isReady) return
 
         val ackParams = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
@@ -395,20 +567,50 @@ object AdFreeBillingManager {
 
         try {
             client.acknowledgePurchase(ackParams) { ackResult ->
-                if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    setAdFree(appCtx, true)
+                if (ackResult.responseCode != BillingClient.BillingResponseCode.OK &&
+                    attempt < ACK_RETRY_DELAYS_MS.size
+                ) {
+                    val delayMs = ACK_RETRY_DELAYS_MS[attempt]
+                    mainHandler.postDelayed({
+                        acknowledgeWithRetry(purchase, attempt + 1)
+                    }, delayMs)
                 }
             }
         } catch (_: Throwable) {
+            if (attempt < ACK_RETRY_DELAYS_MS.size) {
+                val delayMs = ACK_RETRY_DELAYS_MS[attempt]
+                mainHandler.postDelayed({
+                    acknowledgeWithRetry(purchase, attempt + 1)
+                }, delayMs)
+            }
         }
     }
 
     private fun notifyListeners(adFree: Boolean) {
         runOnMain {
             for (listener in listeners) {
-                listener(adFree)
+                try {
+                    listener(adFree)
+                } catch (_: Throwable) {
+                }
             }
         }
+    }
+
+    private fun notifyPriceListeners() {
+        runOnMain {
+            for (listener in priceListeners) {
+                try {
+                    listener()
+                } catch (_: Throwable) {
+                }
+            }
+        }
+    }
+
+    private fun deliverMessage(callback: ((String) -> Unit)?, message: String) {
+        if (callback == null) return
+        runOnMain { callback(message) }
     }
 
     private fun runOnMain(block: () -> Unit) {

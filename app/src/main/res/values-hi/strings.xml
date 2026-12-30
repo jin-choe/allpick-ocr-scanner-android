@@ -143,7 +143,10 @@
     <string name="billing_restore_success">विज्ञापन-मुक्त सदस्यता पुनर्स्थापित हो गई!</string>
     <string name="billing_restore_none">इस Google खाते पर कोई सक्रिय विज्ञापन-मुक्त सदस्यता नहीं मिली।</string>
     <string name="billing_purchase_success">धन्यवाद! सभी विज्ञापन हटा दिए गए हैं।</string>
+    <string name="billing_purchase_pending">आपकी खरीदारी Google Play की पुष्टि के लिए लंबित है।</string>
+    <string name="billing_purchase_failed">खरीदारी पूरी नहीं हो सकी। कृपया बाद में पुनः प्रयास करें।</string>
     <string name="billing_launch_failed">Google Play चेकआउट शुरू नहीं हो सका। कृपया पुनः प्रयास करें।</string>
+    <string name="btn_manage_subscription">सदस्यता प्रबंधित करें</string>
 
     <!-- In-App Feedback & Bug Report -->
     <string name="btn_bug_report">बग रिपोर्ट / फ़ीडबैक</string>

@@ -143,7 +143,10 @@
     <string name="billing_restore_success">Подписка без рекламы восстановлена!</string>
     <string name="billing_restore_none">В этом аккаунте Google не найдено активной подписки без рекламы.</string>
     <string name="billing_purchase_success">Спасибо! Вся реклама отключена.</string>
+    <string name="billing_purchase_pending">Покупка ожидает подтверждения от Google Play.</string>
+    <string name="billing_purchase_failed">Не удалось завершить покупку. Пожалуйста, попробуйте позже.</string>
     <string name="billing_launch_failed">Не удалось открыть оплату Google Play. Пожалуйста, попробуйте снова.</string>
+    <string name="btn_manage_subscription">Управление подпиской</string>
 
     <!-- In-App Feedback & Bug Report -->
     <string name="btn_bug_report">Сообщить об ошибке / Отзыв</string>

@@ -3,6 +3,7 @@ package org.allpick.ocrscanner
 import android.graphics.Color
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.core.view.ViewCompat
@@ -17,8 +18,20 @@ import kotlin.math.max
  * - Configures status and navigation bar icon contrast for the app's header/footer colors
  * - Applies systemBars() | displayCutout() (and optional ime()) padding relative to the
  *   view's initial padding so repeated WindowInsets dispatches never compound padding.
+ * - Routes bottom navigation bar + IME insets cleanly to [scrollView] when [bottomBar] is GONE.
  */
 object SystemBarsHelper {
+
+    private data class InitialPadding(
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int
+    )
+
+    private fun View.capturePadding(): InitialPadding {
+        return InitialPadding(paddingLeft, paddingTop, paddingRight, paddingBottom)
+    }
 
     /**
      * @param isLightStatusBar false for dark status bar background (white icons),
@@ -61,6 +74,85 @@ object SystemBarsHelper {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = isLightStatusBar
         controller.isAppearanceLightNavigationBars = isLightNavigationBar
+    }
+
+    /**
+     * Applies WindowInsets across header, scrollable content, and optional bottom ad bar.
+     * When [bottomBar] is GONE (e.g. Ad-Free mode), bottom system bar & IME insets are
+     * routed directly to [scrollView] so paying users never lose bottom padding.
+     */
+    fun applyLayoutInsets(
+        rootView: View,
+        topView: View,
+        scrollView: View,
+        bottomBar: View?
+    ) {
+        val topBase = topView.capturePadding()
+        val scrollBase = scrollView.capturePadding()
+        val bottomBase = bottomBar?.capturePadding()
+
+        (scrollView as? ViewGroup)?.clipToPadding = false
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val bottomInset = max(bars.bottom, imeBottom)
+
+            topView.setPadding(
+                topBase.left + bars.left,
+                topBase.top + bars.top,
+                topBase.right + bars.right,
+                topBase.bottom
+            )
+
+            val bannerVisible = bottomBar != null && bottomBar.visibility != View.GONE
+            if (bannerVisible && bottomBar != null && bottomBase != null) {
+                bottomBar.setPadding(
+                    bottomBase.left + bars.left,
+                    bottomBase.top,
+                    bottomBase.right + bars.right,
+                    bottomBase.bottom + bottomInset
+                )
+                scrollView.setPadding(
+                    scrollBase.left + bars.left,
+                    scrollBase.top,
+                    scrollBase.right + bars.right,
+                    scrollBase.bottom
+                )
+            } else {
+                if (bottomBar != null && bottomBase != null) {
+                    bottomBar.setPadding(
+                        bottomBase.left + bars.left,
+                        bottomBase.top,
+                        bottomBase.right + bars.right,
+                        0
+                    )
+                }
+                scrollView.setPadding(
+                    scrollBase.left + bars.left,
+                    scrollBase.top,
+                    scrollBase.right + bars.right,
+                    scrollBase.bottom + bottomInset
+                )
+            }
+
+            windowInsets
+        }
+
+        if (rootView.isAttachedToWindow) {
+            ViewCompat.requestApplyInsets(rootView)
+        } else {
+            rootView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    v.removeOnAttachStateChangeListener(this)
+                    ViewCompat.requestApplyInsets(v)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) = Unit
+            })
+        }
     }
 
     /**
